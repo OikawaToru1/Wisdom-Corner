@@ -1,0 +1,78 @@
+"use client";
+
+import React from "react";
+import Image from "next/image";
+import Lotus from "../../public/lotus.svg";
+import Link from "next/link";
+
+export default function SideBar() {
+  return (
+    <div className="h-screen bg-[#FFFDF9] border-r border-[#ECE6DD] w-1/4">
+      <Link href="/">
+        <div className="flex gap-1 items-center select-none cursor-pointer">
+          <Image
+            src="/favicon.ico"
+            alt="Logo"
+            width={75}
+            height={75}
+            className="rounded-full"
+          />
+          <h2 className="text-xl font-bold ">Wisdom Quiz</h2>
+        </div>
+      </Link>
+      <ul className="flex flex-col gap-4 p-4">
+        <li className="text-md p-2 ml-1 rounded-md bg-[#FFF1DD] text-[#4A2316]">
+          Home
+        </li>
+        <li className="text-md text-[#55473F] p-2 ml-1 rounded-md hover:bg-[#F8F4EE] hover:text-[#4A2316]">
+          My Progress
+        </li>
+        <li className="text-md p-2 ml-1 rounded-md hover:bg-[#F8F4EE] hover:text-[#4A2316]">
+          All Books
+        </li>
+        <li className="text-md p-2 ml-1 rounded-md hover:bg-[#F8F4EE] hover:text-[#4A2316]">
+          Categories
+        </li>
+        <li className="text-md p-2 ml-1 rounded-md hover:bg-[#F8F4EE] hover:text-[#4A2316]">
+          Bookmarks
+        </li>
+        <li className="text-md p-2 ml-1 rounded-md hover:bg-[#F8F4EE] hover:text-[#4A2316]">
+          Leaderboard
+        </li>
+        <li className="text-md p-2 ml-1 rounded-md hover:bg-[#F8F4EE] hover:text-[#4A2316]">
+          Settings
+        </li>
+      </ul>
+      <div className="relative h-70 bg-[#FFFBF5] border border-[#EFE8E1] shadow-[rgba(70,45,20,0.08)] hover:border-[#F6B73C] w-full  text-center p-4 rounded-md ">
+        <p className="text-[#55473F] text-lg p-4 z-100">
+          The more you know, the more you realise how little you know.
+          <br />
+          <span className="text-[#8E8077]">-Socrates</span>
+        </p>
+        <Image
+          src={Lotus}
+          alt="Lotus"
+          width={100}
+          height={80}
+          className="absolute bottom-0  w-32 opacity-5 pointer-events-none select-none"
+        />
+      </div>
+
+      <div className="absolute bottom-0 w-full p-4">
+        <div className="flex items-center gap-2">
+          <Image
+            src="/favicon.ico"
+            alt="Profile Picture"
+            width={50}
+            height={50}
+            className="rounded-full"
+          />
+          <div>
+            <p className="text-[#4A2316] font-bold">John Doe</p>
+            <p className="text-[#8E8077] text-sm">Level 5</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
