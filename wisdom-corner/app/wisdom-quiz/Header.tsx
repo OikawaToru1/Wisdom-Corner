@@ -8,7 +8,7 @@ import Link from "next/link";
 
 export default function Header() {
     return (
-      <div className="h-screen w-full">
+      <div className=" w-full">
         <div className="flex w-full justify-between p-4">
           <div className="flex-1">
             <input
