@@ -7,7 +7,7 @@ import Link from "next/link";
 
 export default function SideBar() {
   return (
-    <div className="h-screen bg-[#FFFDF9] border-r border-[#ECE6DD] w-1/4">
+    <div className="h-screen bg-[#FFFDF9] border-r border-[#ECE6DD] w-1/4 lg:w-1/6 hidden md:flex flex-col justify-between p-4">
       <Link href="/">
         <div className="flex gap-1 items-center select-none cursor-pointer">
           <Image
