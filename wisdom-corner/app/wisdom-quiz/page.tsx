@@ -6,7 +6,7 @@ export default function Home() {
     return (
       <div className="bg-[#FCFAF7] h-screen w-full flex ">
         <SideBar />
-       <div className="flex-1 flex flex-col justify-center w-full ">
+       <div className="flex-1 flex flex-col  w-full ">
          <Header />
          <Body />
        </div>
