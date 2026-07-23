@@ -21,18 +21,44 @@ export default function Body(){
         description: "A begginer friendly book that explains the philosophy of Krishna consciousness in a simple and easy to understand manner.",
         imageUrl: bookImage,
       },
+      {
+        title: "Perfect Question Perfect Answer ",
+        description: "A begginer friendly book that explains the philosophy of Krishna consciousness in a simple and easy to understand manner.",
+        imageUrl: bookImage,
+      },
+      {
+        title: "Perfect Question Perfect Answer ",
+        description: "A begginer friendly book that explains the philosophy of Krishna consciousness in a simple and easy to understand manner.",
+        imageUrl: bookImage,
+      },
+      {
+        title: "Perfect Question Perfect Answer ",
+        description: "A begginer friendly book that explains the philosophy of Krishna consciousness in a simple and easy to understand manner.",
+        imageUrl: bookImage,
+      },
+      {
+        title: "Perfect Question Perfect Answer ",
+        description: "A begginer friendly book that explains the philosophy of Krishna consciousness in a simple and easy to understand manner.",
+        imageUrl: bookImage,
+      },
+      {
+        title: "Perfect Question Perfect Answer ",
+        description: "A begginer friendly book that explains the philosophy of Krishna consciousness in a simple and easy to understand manner.",
+        imageUrl: bookImage,
+      },
+  
       
     ];
     return (
       <div className="w-full  ">
-        <div className="w-full flex h-[250px]  md:justify-around gap-4 p-4">
+        <div className="w-full flex h-62.5 md:justify-around gap-4 p-4">
           <Banner />
           <StreakBox />
         </div>
 
-        <div className="w-full   flex flex-col  gap-4 p-4 ">
+        <div className="w-400   flex flex-col  gap-4 p-4 bg-green-400 ">
           <h2 className="text-xl font-bold ">Current Books</h2>
-          <div className="w-full  flex justify-around flex-nowrap gap-4 overflow-scroll bg-  ">
+          <div className="flex flex-nowrap gap-4 overflow-scroll">
             {books.map((book, index) => (
               <BookCard
                 key={index}
@@ -51,7 +77,7 @@ export default function Body(){
             </div>
           </div>
         </div>
-        <div className="w-full   flex flex-col  gap-4 p-4 ">
+        <div className="w-250 h-200   flex flex-col  gap-4 p-4 bg-amber-200 ">
           <h2 className="text-xl font-bold ">Browse by category</h2>
 
           <div>
@@ -63,7 +89,7 @@ export default function Body(){
             </ul>
           </div>
 
-          <div className="w-full  flex justify-around flex-nowrap gap-4   ">
+          <div className="flex flex-nowrap gap-4 overflow-scroll">
             {books.map((book, index) => (
               <BookCard
                 key={index}
@@ -81,6 +107,7 @@ export default function Body(){
               Next
             </div>
           </div>
+          
         </div>
       </div>
     );
