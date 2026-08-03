@@ -8,8 +8,8 @@ interface BookCardProps {
 
 export default function BookCard({ title, description, imageUrl }: BookCardProps) {
     return (
-        <div className="w-160 inline  bg-white border border-gray-200 rounded-lg shadow-md  cursor-pointer hover:shadow-lg transition-shadow duration-300">
-            <Image className="rounded-t-lg" src={imageUrl} alt={title} width={200} height={300} />
+        <div className="w-full h-10 inline  bg-white border border-gray-200 rounded-lg shadow-md  cursor-pointer hover:shadow-lg transition-shadow duration-300">
+            <Image className="rounded-t-lg mx-auto" src={imageUrl} alt={title} width={200} height={300} />
             <div className="p-5">
                 <h5 className="mb-2 text-lg font-bold tracking-tight text-gray-900">{title}</h5>
                 <p className="mb-3 text-xs  text-gray-700">{description}</p>

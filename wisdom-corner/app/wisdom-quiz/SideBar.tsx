@@ -7,7 +7,7 @@ import Link from "next/link";
 
 export default function SideBar() {
   return (
-    <div className="h-screen bg-[#FFFDF9] border-r border-[#ECE6DD] w-1/4 lg:w-1/6 hidden md:flex flex-col justify-between p-4">
+    <div className=" h-screen bg=red border-r border-[#ECE6DD] w-full hidden md:flex flex-col justify-between p-4">
       <Link href="/">
         <div className="flex gap-1 items-center select-none cursor-pointer">
           <Image
@@ -46,7 +46,7 @@ export default function SideBar() {
           </li>
         </ul>
       </div>
-      <div className="relative h-70 bg-[#FFFBF5] border border-[#EFE8E1] shadow-[rgba(70,45,20,0.08)] hover:border-[#F6B73C] w-full  text-center p-4 rounded-md ">
+      <div className="relative h-60 bg-[#FFFBF5] border border-[#EFE8E1] shadow-[rgba(70,45,20,0.08)] hover:border-[#F6B73C] w-full  text-center p-4 rounded-md ">
         <p className="text-[#55473F] text-lg p-4 z-100">
           The more you know, the more you realise how little you know.
           <br />
@@ -57,7 +57,7 @@ export default function SideBar() {
           alt="Lotus"
           width={100}
           height={80}
-          className=" w-32 opacity-5 pointer-events-none select-none"
+          className=" w-28 opacity-5 absolute hidden md:block md:left-2 md:bottom-0 pointer-events-none select-none"
         />
       </div>
 
