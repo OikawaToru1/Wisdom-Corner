@@ -3,7 +3,7 @@ import Prabhupada from '../../public/prabhupada.jpeg'
 
 export default function Banner(){
     return (
-      <div className="w-2/3 flex rounded-3xl bg-[linear-gradient(90deg,#3A1F11_0%,#4A2815_20%,#5B3219_45%,#6D431D_70%,#7A5428_100%)]  gap-4">
+      <div className="w-2/3 h-45 flex rounded-3xl bg-[linear-gradient(90deg,#3A1F11_0%,#4A2815_20%,#5B3219_45%,#6D431D_70%,#7A5428_100%)]  gap-4">
         <h2 className="text-[#FFFFFF] font-serif text-xl text-wrap overflow-clip  font-bold p-4 leading-relaxed flex flex-col justify-center gap-2">
           Deepen your understanding of the teachings of Srila Prabhupada.
           <span className="block font-sans font-semibold text-xs text-gray-400/50 text-wrap leading-tight">
