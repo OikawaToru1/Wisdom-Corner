@@ -55,7 +55,7 @@ export default function Body(){
           <h2 className="text-xl font-bold ">Current Books</h2>
           <div className="flex max-w-7xl  gap-4 overflow-x-scroll scrollbar-none">
             {books.map((book, index) => (
-              <div className="shrink-0 w-80" key={index}>
+              <div className="shrink-0 w-85" key={index}>
                 <BookCard
                   key={index}
                   title={book.title}
@@ -85,9 +85,9 @@ export default function Body(){
             </ul>
           </div>
 
-          <div className="flex flex-nowrap gap-4 overflow-scroll scrollbar-none w-7xl  p-2">
+          <div className="flex flex-nowrap gap-4 overflow-scroll scrollbar-none max-w-7xl  p-2">
             {books.map((book, index) => (
-              <div className="shrink-0 w-80" key={index}>
+              <div className="shrink-0 w-85" key={index}>
                 <BookCard
                   key={index}
                   title={book.title}
