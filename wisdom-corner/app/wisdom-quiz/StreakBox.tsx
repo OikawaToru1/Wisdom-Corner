@@ -1,7 +1,7 @@
 
 export default function StreakBox(){
     return (
-       <div className="w-1/3 h-45 rounded-3xl border border-[#ECE6DD] p-4 flex flex-col gap-4">
+       <div className="hidden lg:w-1/4 h-45 rounded-3xl border border-[#ECE6DD] p-4 lg:flex lg:flex-col gap-4">
         <div>
             Streaks : 0 
         </div>

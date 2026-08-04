@@ -46,7 +46,7 @@ export default function Body(){
     ];
     return (
       <div className="w-full h-screen overflow-y-scroll scrollbar-none">
-        <div className="w-full flex h-50 mb-2 md:justify-around gap-4 p-4">
+        <div className="w-full flex h-55 md:h-50 mb-2 md:justify-around gap-4 p-4">
           <Banner />
           <StreakBox />
         </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React,{useState} from "react";
 import Image from "next/image";
 import Lotus from "../../public/lotus.svg";
 import Link from "next/link";
@@ -47,10 +47,10 @@ export default function SideBar() {
         </ul>
       </div>
       <div className="relative h-60 bg-[#FFFBF5] border border-[#EFE8E1] shadow-[rgba(70,45,20,0.08)] hover:border-[#F6B73C] w-full  text-center p-4 rounded-md ">
-        <p className="text-[#55473F] text-lg p-4 z-100">
+        <p className="text-[#55473F] text-base md:text-lg lg:text-lg p-4 z-100">
           The more you know, the more you realise how little you know.
           <br />
-          <span className="text-[#8E8077]">-Socrates</span>
+          <span className="text-[#8E8077] text-base md:text-sm " >-Socrates</span>
         </p>
         <Image
           src={Lotus}
