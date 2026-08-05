@@ -71,7 +71,7 @@ export default function Body(){
           </div>
         </div>
 
-        <div className="max-w-8xl h-full   flex flex-col  gap-4 p-4  ">
+        <div className="max-w-8xl  flex flex-col  gap-4 p-4  ">
           <h2 className="text-xl font-bold ">Browse by category</h2>
 
           <div>
@@ -85,7 +85,7 @@ export default function Body(){
             </ul>
           </div>
 
-          <div className="flex flex-nowrap gap-4 overflow-scroll scrollbar-none max-w-7xl  p-2">
+          <div className="flex flex-nowrap gap-4 overflow-scroll scrollbar-none max-w-7xlp-2">
             {books.map((book, index) => (
               <div className="shrink-0 w-85" key={index}>
                 <BookCard

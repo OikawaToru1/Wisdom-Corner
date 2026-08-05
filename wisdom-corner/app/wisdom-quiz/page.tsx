@@ -11,9 +11,9 @@ export default function Home() {
         <div className="flex flex-col lg:w-4/5 md:w-3/4 w-full  ">
           <Header />
           <Body />
-          {/* <footer className="bg-[#FCFAF7] border-t  text-center text-xs p-2">
+          <footer className="bg-[#FCFAF7] border-t  text-center text-xs p-2">
           &copy; 2023 Wisdom Corner. All rights reserved.
-        </footer> */}
+        </footer>
         </div>
       </div>
     );
