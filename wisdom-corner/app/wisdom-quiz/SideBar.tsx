@@ -1,11 +1,13 @@
 "use client";
 
 import React,{useState} from "react";
+import {usePathname} from "next/navigation";
 import Image from "next/image";
 import Lotus from "../../public/lotus.svg";
 import Link from "next/link";
 
 export default function SideBar() {
+  const pathname = usePathname();
   return (
     <div className=" h-screen bg=red border-r border-[#ECE6DD] w-full hidden md:flex flex-col justify-between p-4">
       <Link href="/">
@@ -22,31 +24,31 @@ export default function SideBar() {
       </Link>
 
       <div>
-        <ul className="flex flex-col gap-4 p-4">
-          <li className="text-md p-2 ml-1 rounded-md bg-[#FFF1DD] text-[#4A2316]">
+        <ul className="flex flex-col gap-4 p-4 cursor-pointer">
+          <li className={` ${pathname === '/wisdom-quiz' ? 'bg-[#FFF1DD] text-[#4A2316]' : 'hover:bg-[#F8F4EE] hover:text-[#4A2316]'}  text-md p-2 ml-1 rounded-md  text-[#4A2316]`}>
             Home
           </li>
-          <li className="text-md text-[#55473F] p-2 ml-1 rounded-md hover:bg-[#F8F4EE] hover:text-[#4A2316]">
+          <li className={` ${pathname === '/my-progress' ? 'bg-[#FFF1DD] text-[#4A2316]' : 'hover:bg-[#F8F4EE] hover:text-[#4A2316]'}  text-md text-[#55473F] p-2 ml-1 rounded-md`}>
             My Progress
           </li>
-          <li className="text-md p-2 ml-1 rounded-md hover:bg-[#F8F4EE] hover:text-[#4A2316]">
+          <li className={` ${pathname === '/all-books' ? 'bg-[#FFF1DD] text-[#4A2316]' : 'hover:bg-[#F8F4EE] hover:text-[#4A2316]'}  text-md p-2 ml-1 rounded-md`}>
             All Books
           </li>
-          <li className="text-md p-2 ml-1 rounded-md hover:bg-[#F8F4EE] hover:text-[#4A2316]">
+          <li className={` ${pathname === '/categories' ? 'bg-[#FFF1DD] text-[#4A2316]' : 'hover:bg-[#F8F4EE] hover:text-[#4A2316]'}  text-md p-2 ml-1 rounded-md`}>
             Categories
           </li>
-          <li className="text-md p-2 ml-1 rounded-md hover:bg-[#F8F4EE] hover:text-[#4A2316]">
+          <li className={` ${pathname === '/bookmarks' ? 'bg-[#FFF1DD] text-[#4A2316]' : 'hover:bg-[#F8F4EE] hover:text-[#4A2316]'}  text-md p-2 ml-1 rounded-md`}>
             Bookmarks
           </li>
-          <li className="text-md p-2 ml-1 rounded-md hover:bg-[#F8F4EE] hover:text-[#4A2316]">
+          <li className={` ${pathname === '/leaderboard' ? 'bg-[#FFF1DD] text-[#4A2316]' : 'hover:bg-[#F8F4EE] hover:text-[#4A2316]'}  text-md p-2 ml-1 rounded-md`}>
             Leaderboard
           </li>
-          <li className="text-md p-2 ml-1 rounded-md hover:bg-[#F8F4EE] hover:text-[#4A2316]">
+          <li className={` ${pathname === '/settings' ? 'bg-[#FFF1DD] text-[#4A2316]' : 'hover:bg-[#F8F4EE] hover:text-[#4A2316]'}  text-md p-2 ml-1 rounded-md`}>
             Settings
           </li>
         </ul>
       </div>
-      <div className="relative h-60 bg-[#FFFBF5] border border-[#EFE8E1] shadow-[rgba(70,45,20,0.08)] hover:border-[#F6B73C] w-full  text-center p-4 rounded-md ">
+      <div className="relative h-60 bg-[#FFFBF5] border border-[#EFE8E1] shadow-[rgba(70,45,20,0.08)] hover:border-[#F6B73C] w-full  text-center p-4 rounded-md cursor-pointer ">
         <p className="text-[#55473F] text-base md:text-lg lg:text-lg p-4 z-100">
           The more you know, the more you realise how little you know.
           <br />
@@ -61,7 +63,7 @@ export default function SideBar() {
         />
       </div>
 
-      <div className=" bottom-0 w-full p-4">
+      <div className=" bottom-0 w-full p-4 cursor-pointer">
         <div className="flex items-center gap-2">
           <Image
             src="/favicon.ico"
