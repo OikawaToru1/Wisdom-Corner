@@ -102,6 +102,9 @@ export default function Body(){
             <div>Next</div>
           </div>
         </div>
+        <footer className="bg-[#FCFAF7] border-t  text-center text-xs p-2">
+          &copy; 2023 Wisdom Corner. All rights reserved.
+        </footer>
       </div>
     );
 }
