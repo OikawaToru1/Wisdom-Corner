@@ -31,7 +31,7 @@ export const Book1 : BookProps = {
 
 export default function Book(){
     return (
-      <div>
+      <div className="bg-[#FCFAF7] max-h-screen  max-w-[100vw] flex flex-col">
         <div className="flex justify-between text-center">
           <Link href="/wisdom-quiz" className="flex items-center gap-2">
             <h1 className="text-xl flex gap-2 cursor-pointer items-center font-bold w-70  text-[#2B211C] py-2 px-4 rounded-md">
@@ -48,57 +48,79 @@ export default function Book(){
           <Header />
         </div>
 
-        <div className="mt-8  w-screen h-1/2 bg-blue-800 ">
-          <div className="flex flex-col items-center md:flex-row md:items-start  justify-center gap-4 p-4">
+        <div className=" m-8 bg-amber-950   md:h-200  flex rounded-3xl   gap-4">
+          <div className="flex flex-col items-center md:flex-row md:items-start mx-8 my-4 w-full md:h-100  gap-4 p-4 ">
             <Image
               src={bookImg}
               alt="Book Image"
-              width={240}
+              width={200}
               height={100}
               className="rounded-lg shadow-lg"
             />
 
-            <div className="ml-8 bg-amber-700  lg:w-2/4">
-              <span className="border rounded-2xl  text-[#2B211C] px-4 py-1 text-sm mb-2  inline-block">
+            <div className="ml-8  h-full    lg:w-2/4">
+              <span className="border rounded-2xl  text-white px-4 py-1 text-sm mb-2  inline-block">
                 Beginner Friendly
               </span>
-              <h2 className="text-3xl font-semibold  tracking-wide text-gray-900">
-                Perfect Questions, Perfect Answers
-                <span className="text-lg ml-2 text-gray-600 block mt-2">
+              <h2 className="text-2xl  md:text-3xl lg:text-4xl  font-serif break-all font-semibold  tracking-wide text-white">
+                Perfect Questions, <br />
+                Perfect Answers
+                <span className="text-lg ml-2 text-white block mt-2">
                   - Srila Prabhupada
                 </span>
               </h2>
 
-              <p className="text-gray-700 mt-4">
+              <p className="text-white mt-4 leading-relaxed font-light text-sm md:text-base lg:text-lg">
                 This book provides a comprehensive understanding of the
                 teachings of Srila Prabhupada, offering insights into the
                 principles of purity, utility, and preaching.
               </p>
 
-              <div className=" flex gap-4  mx-2 bg-blue-50 bottom-0">
+              <div className="w-full flex items-center gap-8 mt-4  mx-2 text-white  ">
+                <div className='flex gap-4  w-1/2'>
+                  <div>
+                    <span className="text-amber-200 block"> Icon</span>
+                    10 Questions
+                  </div>
+                  <div>
+                    <span className="text-amber-200 block"> Icon</span>
+                    10 chapters
+                  </div>
+                  <div>
+                    <span className="text-amber-200 block"> Icon</span> 2 hours
+                  </div>
+
+                </div>
+                
+                <div className='flex gap-4  w-1/2'>
+                  <span className="text-amber-200 block"> Icon</span>
+                  Bookmark
+                </div>
+              </div>
+
+              <div className=" flex gap-4 mt-4  mx-2  bottom-0">
                 <button className="bg-[#F6B73C] text-[#2B211C] hover:bg-[#F6B73C]/80 px-4 py-2 rounded-md">
                   <Link href="/wisdom-quiz/quiz">Start Quiz</Link>
                 </button>
-                <button className=" text-[#2B211C] hover:bg-[#F6B73C]/80 px-4 py-2 rounded-md">
+                <button className="  border border-[#F6B73C] text-white px-4 py-2 rounded-md">
                   Bookmark
                 </button>
               </div>
             </div>
           </div>
         </div>
-        
+
         <div className="mt-8 p-4">
           <h2 className="text-2xl font-semibold mb-4">Chapters</h2>
           <ul className="list-disc list-inside">
             {Book1.chapters.map((chapter, index) => (
               <li key={index} className="mb-2 w-1/2 flex justify-between">
                 {chapter}
-                <span>Start Quiz</span>
+                <span className="text-amber-200 block">Start Quiz</span>
               </li>
             ))}
           </ul>
         </div>
-
       </div>
     );
 }
