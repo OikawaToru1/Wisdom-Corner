@@ -16,7 +16,7 @@ export default function BookCard({ title, description, imageUrl }: BookCardProps
                 {/* <p className="mb-3 text-xs  text-gray-700">{description}</p> */}
                 <div className=" flex">
                     <button className="flex-1 bg-[#F6B73C] text-[#2B211C] hover:bg-[#F6B73C]/80 px-4 py-2 rounded-md">
-                        <Link href="wisdom-quiz/book">View Details</Link>
+                        <Link href="wisdom-quiz/books">View Details</Link>
                     </button>
                 </div>
                 {/* Progress bar to show percentages completed */}

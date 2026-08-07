@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import bookImg from '../../../public/perfectQuestion.jpg'
+import bannerOverlay from '../../../public/flower.jpg'
 import Header from '../Header';
 import icon from '../../favicon.ico'
 import Link from 'next/dist/client/link';
@@ -43,7 +44,7 @@ export default function Book(){
 
   };
     return (
-      <div className="bg-[#FCFAF7] max-h-screen  max-w-[100vw] flex flex-col">
+      <div className="bg-[#FCFAF7] max-h-screen  max-w-[100vw] flex flex-col overflow-scroll scrollbar-none">
         <div className="flex justify-between text-center">
           <Link href="/wisdom-quiz" className="flex items-center gap-2">
             <h1 className="text-xl flex gap-2 cursor-pointer items-center font-bold w-70  text-[#2B211C] py-2 px-4 rounded-md">
@@ -60,7 +61,7 @@ export default function Book(){
           <Header />
         </div>
 
-        <div className=" m-8 bg-amber-950   md:h-200  flex rounded-3xl   gap-4">
+        <div className=" m-8 bg-[linear-gradient(90deg,#1F1209_0%,#3B2412_20%,#5B3219_45%,#5A3A1C_70%,#5A3A1C_100%)]   md:h-100  flex rounded-3xl   gap-4">
           <div className="flex flex-col items-center md:flex-row md:items-start mx-8 my-4 w-full md:h-100  gap-4 p-4 ">
             <Image
               src={bookImg}
@@ -126,19 +127,19 @@ export default function Book(){
                   >
                     {" "}
                     {isBookmarked ? <BookmarkOff /> : <Bookmark />}
-                    {isHovered && (
-                      <span className="text-white text-sm absolute top-8 left-1/2 transform -translate-x-1/2">
+                    {/* {isHovered && (
+                      <span className="text-white text-sm absolute z-10 left-full top-0">
                         {isBookmarked ? (
                           <div className=" text-white border w-fit py-2 px-2 rounded-2xl transition-all delay-300 ease-in-out">
                             Remove Bookmark
                           </div>
                         ) : (
-                          <div className=" text-white border py-2 px-2 z-10 rounded-2xl transition-all delay-300 ease-in-out">
+                          <div className=" text-white  py-2 px-2 z-10 rounded-2xl transition-all delay-300 ease-in-out">
                             Bookmark
                           </div>
                         )}
                       </span>
-                    )}
+                    )} */}
                   </span>
                 </div>
               </div>
@@ -153,6 +154,27 @@ export default function Book(){
               </div>
             </div>
           </div>
+          <Image
+            src={bannerOverlay}
+            alt="Banner Overlay"
+            width={200}
+            height={100}
+            className="rounded-lg shadow-lg"
+          />
+        </div>
+
+        <div className="w-full flex justify-between bg-blue-500 ">
+            <div className="w-2/3 p-4 text-white h-full">
+            <div>
+              <BookOpen 
+                 />
+            </div>
+              lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+            </div>
+
+            <div className="w-1/3 p-4 text-white h-full">
+              ProgressBar
+            </div>
         </div>
 
         <div className="mt-8 p-4">
