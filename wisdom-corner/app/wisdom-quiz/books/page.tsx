@@ -1,8 +1,13 @@
+"use client";
+
 import Image from 'next/image';
 import bookImg from '../../../public/perfectQuestion.jpg'
 import Header from '../Header';
 import icon from '../../favicon.ico'
 import Link from 'next/dist/client/link';
+import { Bookmark, CircleQuestionMark, Clock, BookmarkOff, BookOpen } from 'lucide-react';
+import { useState } from 'react';
+
 
 interface BookProps {
     title: string;
@@ -30,6 +35,13 @@ export const Book1 : BookProps = {
 }
 
 export default function Book(){
+  const [isBookmarked, setIsBookmarked] = useState<boolean>(false);
+  const [isHovered, setIsHovered] = useState<boolean>(false);
+
+  const toggleBookmark = () => {
+    setIsBookmarked(!isBookmarked);
+
+  };
     return (
       <div className="bg-[#FCFAF7] max-h-screen  max-w-[100vw] flex flex-col">
         <div className="flex justify-between text-center">
@@ -77,24 +89,57 @@ export default function Book(){
               </p>
 
               <div className="w-full flex items-center gap-8 mt-4  mx-2 text-white  ">
-                <div className='flex gap-4  w-1/2'>
+                <div className="flex gap-4  w-1/2">
                   <div>
-                    <span className="text-amber-200 block"> Icon</span>
+                    <span className="text-amber-200 block">
+                      {" "}
+                      <CircleQuestionMark />
+                    </span>
                     10 Questions
                   </div>
                   <div>
-                    <span className="text-amber-200 block"> Icon</span>
+                    <span className="text-amber-200 block">
+                      {" "}
+                      <BookOpen />
+                    </span>
                     10 chapters
                   </div>
                   <div>
-                    <span className="text-amber-200 block"> Icon</span> 2 hours
+                    <span className="text-amber-200 block">
+                      {" "}
+                      <Clock />
+                    </span>{" "}
+                    2 hours
                   </div>
-
                 </div>
-                
-                <div className='flex gap-4  w-1/2'>
-                  <span className="text-amber-200 block"> Icon</span>
-                  Bookmark
+
+                <div className="flex gap-4  w-1/2 cursor-pointer ">
+                  <span
+                    className="text-amber-200 block relative"
+                    onClick={toggleBookmark}
+                    onMouseEnter={() => {
+                      setIsHovered(true);
+                    }}
+                    onMouseLeave={() => {
+                      setIsHovered(false);
+                    }}
+                  >
+                    {" "}
+                    {isBookmarked ? <BookmarkOff /> : <Bookmark />}
+                    {isHovered && (
+                      <span className="text-white text-sm absolute top-8 left-1/2 transform -translate-x-1/2">
+                        {isBookmarked ? (
+                          <div className=" text-white border w-fit py-2 px-2 rounded-2xl transition-all delay-300 ease-in-out">
+                            Remove Bookmark
+                          </div>
+                        ) : (
+                          <div className=" text-white border py-2 px-2 z-10 rounded-2xl transition-all delay-300 ease-in-out">
+                            Bookmark
+                          </div>
+                        )}
+                      </span>
+                    )}
+                  </span>
                 </div>
               </div>
 
