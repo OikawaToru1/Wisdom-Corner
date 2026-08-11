@@ -31,7 +31,12 @@ export const Book1 : BookProps = {
         "Chapter 7: Overcoming Material Desires",
         "Chapter 8: The Power of Chanting the Holy Names",
         "Chapter 9: The Importance of Association with Devotees",
-        "Chapter 10: Conclusion and Final Thoughts"
+        "Chapter 10: Conclusion and Final Thoughts",
+        "Chapter 10: Conclusion and Final Thoughts",
+        "Chapter 10: Conclusion and Final Thoughts",
+        "Chapter 10: Conclusion and Final Thoughts",
+        "Chapter 10: Conclusion and Final Thoughts",
+        "Chapter 10: Conclusion and Final Thoughts",
     ]
 }
 
@@ -164,17 +169,20 @@ export default function Book(){
         </div>
 
         <div className="w-full flex justify-between bg-blue-500 ">
-            <div className="w-2/3 p-4 text-white h-full">
+          <div className="w-2/3 p-4 text-white h-full">
             <div>
-              <BookOpen 
-                 />
+              <BookOpen />
             </div>
-              lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
-            </div>
+            lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do
+            eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim
+            ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut
+            aliquip ex ea commodo consequat. Duis aute irure dolor in
+            reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla
+            pariatur. Excepteur sint occaecat cupidatat non proident, sunt in
+            culpa qui officia deserunt mollit anim id est laborum.
+          </div>
 
-            <div className="w-1/3 p-4 text-white h-full">
-              ProgressBar
-            </div>
+          <div className="w-1/3 p-4 text-white h-full">ProgressBar</div>
         </div>
 
         <div className="mt-8 p-4">
@@ -183,7 +191,9 @@ export default function Book(){
             {Book1.chapters.map((chapter, index) => (
               <li key={index} className="mb-2 w-1/2 flex justify-between">
                 {chapter}
-                <span className="text-amber-200 block">Start Quiz</span>
+                <button className="ml-2 bg-[#F6B73C] text-[#2B211C] hover:bg-[#F6B73C]/80 px-4 py-2 rounded-md">
+                  <Link href="/wisdom-quiz/quiz"> Start Quiz</Link>
+                </button>
               </li>
             ))}
           </ul>
