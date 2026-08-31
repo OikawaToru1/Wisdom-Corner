@@ -168,35 +168,43 @@ export default function Book(){
           />
         </div>
 
-        <div className="w-full flex justify-between bg-blue-500 ">
-          <div className="w-2/3 p-4 text-white h-full">
-            <div>
+        <div className="w-full flex gap-4 mt-8 px-8">
+          <div className="w-2/4 p-4  h-full border border-amber-100 shadow-2xs rounded-lg">
+            <div className="flex items-center gap-2 mb-4">
               <BookOpen />
+              <h1 className="text-xl font-bold">About the Book</h1>
             </div>
-            lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do
-            eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim
-            ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut
-            aliquip ex ea commodo consequat. Duis aute irure dolor in
-            reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla
-            pariatur. Excepteur sint occaecat cupidatat non proident, sunt in
-            culpa qui officia deserunt mollit anim id est laborum.
+            <p className="text-gray-700 text-sm leading-relaxed">
+              A profound compilation of questions and answers that delve into
+              the essence of Srila Prabhupada's teachings. This book serves as a
+              guide for those seeking to deepen their understanding of the
+              principles of purity, utility, and preaching, offering insights
+              that are both practical and spiritually enriching.
+            </p>
           </div>
 
-          <div className="w-1/3 p-4 text-white h-full">ProgressBar</div>
+          <div className="w-1/3 p-4  h-full border border-amber-100 shadow-2xs rounded-lg">
+            <h2 className="text-xl font-bold mb-4">Progress</h2>
+            <p className="text-gray-700 text-sm leading-relaxed">
+              Track your reading progress and see how much you've covered!
+            </p>
+          </div>
         </div>
 
-        <div className="mt-8 p-4">
-          <h2 className="text-2xl font-semibold mb-4">Chapters</h2>
-          <ul className="list-disc list-inside">
-            {Book1.chapters.map((chapter, index) => (
-              <li key={index} className="mb-2 w-1/2 flex justify-between">
-                {chapter}
-                <button className="ml-2 bg-[#F6B73C] text-[#2B211C] hover:bg-[#F6B73C]/80 px-4 py-2 rounded-md">
-                  <Link href="/wisdom-quiz/quiz"> Start Quiz</Link>
-                </button>
-              </li>
-            ))}
-          </ul>
+        <div className="mt-8 p-4  rounded-lg shadow-2xs mx-8">
+          <div className="w-2/3 border border-amber-100 shadow-2xs rounded-lg p-4">
+            <h2 className="text-2xl font-semibold mb-4">Chapters</h2>
+            <ul className="list-disc list-inside ">
+              {Book1.chapters.map((chapter, index) => (
+                <li key={index} className="mb-2  flex justify-between ">
+                  {chapter}
+                  <button className="ml-2 border border-gray-500 text-[#2B211C] hover:bg-[#F6B73C]/80 px-4 py-2 rounded-md">
+                    <Link href="/wisdom-quiz/quiz"> Start Quiz</Link>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
     );
