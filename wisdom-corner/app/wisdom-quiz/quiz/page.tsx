@@ -102,7 +102,7 @@ export default function QuizPage() {
   );
 
   const progressPercentage = Math.round(
-    ((currentQuestionIndex + 1) / totalQuestions) * 100,
+    ((currentQuestionIndex ) / totalQuestions) * 100,
   );
 
   const answeredCount = useMemo(
@@ -152,7 +152,7 @@ export default function QuizPage() {
       <div className="mx-auto w-full max-w-5xl">
         <header className="mb-10 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className="text-3xl leading-none">🔥</span>
+            {/* Icon or sth */}
             <h1 className="text-3xl font-semibold tracking-tight">
               Wisdom Quiz
             </h1>
@@ -203,6 +203,7 @@ export default function QuizPage() {
             <section className="mb-8 flex items-start justify-between gap-5">
               <div className="flex-1">
                 <p className="mb-3 text-center text-sm text-[#6E5A4F]">
+                  {/* Display chapter title */}
                   📖 Chapter 2: The Importance of Purity in Life
                 </p>
                 <div className="mx-auto h-2 w-full max-w-2xl overflow-hidden rounded-full bg-[#EEE4D8]">
