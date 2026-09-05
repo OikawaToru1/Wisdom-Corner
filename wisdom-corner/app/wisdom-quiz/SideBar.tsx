@@ -5,6 +5,7 @@ import {usePathname} from "next/navigation";
 import Image from "next/image";
 import Lotus from "../../public/lotus.svg";
 import Link from "next/link";
+import Book from "@/app/wisdom-quiz/books/page"
 
 export default function SideBar() {
   const pathname = usePathname();
@@ -29,22 +30,19 @@ export default function SideBar() {
             Home
           </li>
           <li className={` ${pathname === '/my-progress' ? 'bg-[#FFF1DD] text-[#4A2316]' : 'hover:bg-[#F8F4EE] hover:text-[#4A2316]'}  text-md text-[#55473F] p-2 ml-1 rounded-md`}>
-            My Progress
+            <Link href="/my-progress">My Progress</Link>
           </li>
           <li className={` ${pathname === '/all-books' ? 'bg-[#FFF1DD] text-[#4A2316]' : 'hover:bg-[#F8F4EE] hover:text-[#4A2316]'}  text-md p-2 ml-1 rounded-md`}>
-            All Books
+            <Link href="/wisdom-quiz/books">All Books</Link>
           </li>
           <li className={` ${pathname === '/categories' ? 'bg-[#FFF1DD] text-[#4A2316]' : 'hover:bg-[#F8F4EE] hover:text-[#4A2316]'}  text-md p-2 ml-1 rounded-md`}>
-            Categories
+            <Link href="/wisdom-quiz/categories">Categories</Link>
           </li>
           <li className={` ${pathname === '/bookmarks' ? 'bg-[#FFF1DD] text-[#4A2316]' : 'hover:bg-[#F8F4EE] hover:text-[#4A2316]'}  text-md p-2 ml-1 rounded-md`}>
-            Bookmarks
+            <Link href="/wisdom-quiz/bookmarks">Bookmarks</Link>
           </li>
           <li className={` ${pathname === '/leaderboard' ? 'bg-[#FFF1DD] text-[#4A2316]' : 'hover:bg-[#F8F4EE] hover:text-[#4A2316]'}  text-md p-2 ml-1 rounded-md`}>
-            Leaderboard
-          </li>
-          <li className={` ${pathname === '/settings' ? 'bg-[#FFF1DD] text-[#4A2316]' : 'hover:bg-[#F8F4EE] hover:text-[#4A2316]'}  text-md p-2 ml-1 rounded-md`}>
-            Settings
+            <Link href="/wisdom-quiz/leaderboard">Leaderboard</Link>
           </li>
         </ul>
       </div>
