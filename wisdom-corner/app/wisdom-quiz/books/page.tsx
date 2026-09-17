@@ -66,7 +66,7 @@ export default function Book(){
           <Header />
         </div>
 
-        <div className=" m-8 bg-[linear-gradient(90deg,#1F1209_0%,#3B2412_20%,#5B3219_45%,#5A3A1C_70%,#5A3A1C_100%)]   md:h-100  flex rounded-3xl   gap-4">
+        <div className=" m-8 bg-[linear-gradient(90deg,#1F1209_0%,#3B2412_20%,#5B3219_45%,#5A3A1C_70%,#5A3A1C_100%)]   md:min-h-100  flex rounded-3xl   gap-4">
           <div className="flex flex-col items-center md:flex-row md:items-start mx-8 my-4 w-full md:h-100  gap-4 p-4 ">
             <Image
               src={bookImg}

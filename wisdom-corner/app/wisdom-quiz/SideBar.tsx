@@ -30,7 +30,7 @@ export default function SideBar() {
             Home
           </li>
           <li className={` ${pathname === '/my-progress' ? 'bg-[#FFF1DD] text-[#4A2316]' : 'hover:bg-[#F8F4EE] hover:text-[#4A2316]'}  text-md text-[#55473F] p-2 ml-1 rounded-md`}>
-            <Link href="/my-progress">My Progress</Link>
+            <Link href="/wisdom-quiz/my-progress">My Progress</Link>
           </li>
           <li className={` ${pathname === '/all-books' ? 'bg-[#FFF1DD] text-[#4A2316]' : 'hover:bg-[#F8F4EE] hover:text-[#4A2316]'}  text-md p-2 ml-1 rounded-md`}>
             <Link href="/wisdom-quiz/books">All Books</Link>

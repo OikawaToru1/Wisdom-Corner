@@ -249,15 +249,15 @@ export default function QuizPage() {
               </div>
             </section>
 
-            <section className="rounded-3xl border border-[#EADFD4] bg-white px-4 py-8 shadow-[0_16px_40px_rgba(114,77,49,0.08)] sm:px-8">
+            <section className="rounded-3xl border border-[#EADFD4] bg-white px-4 py-8 shadow-[0_16px_40px_rgba(114,77,49,0.08)] sm:px-8 max-h-[80vh] overflow-y-auto">
               <p className="mx-auto mb-5 w-fit rounded-full bg-[#F7EEDF] px-5 py-2 text-sm font-medium text-[#9A6E43]">
                 Question {currentQuestion.id}
               </p>
-              <h2 className="mx-auto max-w-3xl text-center text-3xl leading-snug font-semibold text-[#341E13]">
+              <h2 className="mx-auto max-w-3xl text-center text-xl leading-snug font-semibold text-[#341E13]">
                 {currentQuestion.question}
               </h2>
 
-              <div className="mx-auto my-8 flex max-w-4xl items-center gap-3 text-[#E3D8CA]">
+              <div className="mx-auto my-4 flex max-w-4xl items-center gap-3 text-[#E3D8CA]">
                 <span className="h-px flex-1 bg-[#EEE4D8]" />
                 <span className="text-lg">🪷</span>
                 <span className="h-px flex-1 bg-[#EEE4D8]" />
@@ -287,7 +287,7 @@ export default function QuizPage() {
                             <span className="absolute inset-1 rounded-full bg-[#4C281A]" />
                           ) : null}
                         </span>
-                        <span className="text-2xl leading-6 text-[#3A251B]">
+                        <span className="text-lg leading-6 text-[#3A251B]">
                           {option}
                         </span>
                       </button>
