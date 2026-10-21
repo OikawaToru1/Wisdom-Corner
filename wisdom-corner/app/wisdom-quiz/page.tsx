@@ -3,16 +3,20 @@ import Header from "./Header";
 import Body from "./Body";
 
 export default function Home() {
-    return (
-      <div className="bg-[#FCFAF7] max-h-screen  max-w-[100vw] flex ">
-        <div className="flex-1 shrink-0 hidden md:block w-1/4 md:w-3/4 lg:w-1/6 h-screen ">
-          <SideBar />
-        </div>
-        <div className="flex flex-col lg:w-4/5 md:w-3/4 w-full  ">
-          <Header />
-          <Body />
-         
-        </div>
+  return (
+    <div className="bg-[#FCFAF7] h-screen w-screen overflow-hidden flex">
+      {/* Sidebar - fixed width, non-shrinking */}
+      <div className="hidden md:block shrink-0 h-full">
+        <SideBar />
       </div>
-    );
+
+      {/* Main Content Area (Header + Body) */}
+      <div className="flex-1 flex flex-col h-full overflow-hidden">
+        <Header />
+        <main className="flex-1 overflow-y-auto scrollbar-none">
+          <Body />
+        </main>
+      </div>
+    </div>
+  );
 }

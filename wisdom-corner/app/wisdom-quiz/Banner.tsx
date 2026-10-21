@@ -1,26 +1,38 @@
 import Image from "next/image";
-import Prabhupada from '../../public/prabhupada.jpeg'
+import Prabhupada from "../../public/prabhupada.jpeg";
 
-export default function Banner(){
-    return (
-      <div className=" h-52 md:h-70 flex rounded-3xl bg-[linear-gradient(90deg,#3A1F11_0%,#4A2815_20%,#5B3219_45%,#6D431D_70%,#7A5428_100%)]  gap-4">
-        <h2 className="text-[#FFFFFF] font-serif sm:text-lg  md:text-xl text-wrap overflow-clip  font-bold p-4 leading-relaxed flex flex-col justify-center gap-2">
+export default function Banner() {
+  return (
+    <div className="w-full flex-1 h-52 sm:h-60 md:h-64 rounded-3xl bg-[linear-gradient(90deg,#3A1F11_0%,#4A2815_20%,#5B3219_45%,#6D431D_70%,#7A5428_100%)] overflow-hidden shadow-sm flex justify-between items-center relative">
+      
+      {/* Content Side */}
+      <div className="z-10 p-5 sm:p-6 md:p-8 max-w-[65%] flex flex-col justify-center space-y-3">
+        <h2 className="text-white font-serif text-lg sm:text-xl md:text-2xl font-bold leading-snug">
           Deepen your understanding of the teachings of Srila Prabhupada.
-          <span className="block font-sans font-semibold text-[0.45rem] sm:text-[0.5rem] md:text-[0.7rem] text-gray-400/50 text-wrap leading-tight">
-            Book are the basis. Preaching is the essence. Purity is the power.
-            Utility is the principle
-          </span>
-          <span className="block font-sans font-semibold text-[0.45rem] sm:text-[0.5rem] md:text-[0.7rem] text-gray-400/50  text-wrap  leading-tight">
-            - Srila Prabhupada
-          </span>
         </h2>
+
+        <div className="space-y-1">
+          <blockquote className="font-sans font-medium text-xs sm:text-sm text-[#ECE6DD]/80 leading-relaxed italic">
+            &ldquo;Books are the basis. Preaching is the essence. Purity is the power. Utility is the principle.&rdquo;
+          </blockquote>
+          <cite className="block font-sans text-xs font-semibold text-[#F6B73C] not-italic">
+            — Srila Prabhupada
+          </cite>
+        </div>
+      </div>
+
+      {/* Image Side with Fade Blend Effect */}
+      <div className="relative w-[35%] h-full shrink-0">
         <Image
           src={Prabhupada}
-          alt="Prabhupada"
-          width={300}
-          height={150}
-          className="rounded-lg ml-auto mask-l-from-45% mask-l-to-100% "
+          alt="Srila Prabhupada"
+          fill
+          sizes="(max-width: 768px) 35vw, 25vw"
+          priority
+          className="object-cover object-center rounded-r-3xl [mask-image:linear-gradient(to_left,black_50%,transparent_100%)]"
         />
       </div>
-    );
+
+    </div>
+  );
 }

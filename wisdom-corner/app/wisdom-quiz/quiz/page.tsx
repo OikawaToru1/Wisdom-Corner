@@ -1,9 +1,22 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import lotus from "../../../public/lotus.svg";
+import {
+  Check,
+  X,
+  ArrowLeft,
+  ArrowRight,
+  RotateCcw,
+  Sparkles,
+  BookOpen,
+  Trophy,
+  HelpCircle,
+  CheckCircle2,
+  XCircle,
+} from "lucide-react";
 
 type QuizQuestion = {
   id: number;
@@ -102,21 +115,11 @@ export default function QuizPage() {
   );
 
   const progressPercentage = Math.round(
-    ((currentQuestionIndex ) / totalQuestions) * 100,
+    ((currentQuestionIndex + 1) / totalQuestions) * 100,
   );
-
-  const answeredCount = useMemo(
-    () => answers.filter((answer) => answer !== null).length,
-    [answers],
-  );
-
-  const circleRadius = 30;
-  const circleStroke = 7;
-  const circleCircumference = 2 * Math.PI * circleRadius;
-  const dashOffset =
-    circleCircumference - (progressPercentage / 100) * circleCircumference;
 
   const handleSelectOption = (optionIndex: number) => {
+    if (isAnswered) return; // Prevent changing answer once selected
     setAnswers((previous) => {
       const next = [...previous];
       next[currentQuestionIndex] = optionIndex;
@@ -124,22 +127,23 @@ export default function QuizPage() {
     });
   };
 
-  const handlePrevious = () => {
+  const handlePrevious = useCallback(() => {
     if (showSummary) {
       setShowSummary(false);
       setCurrentQuestionIndex(totalQuestions - 1);
       return;
     }
     setCurrentQuestionIndex((previous) => Math.max(0, previous - 1));
-  };
+  }, [showSummary, totalQuestions]);
 
-  const handleNext = () => {
+  const handleNext = useCallback(() => {
+    if (!isAnswered && !showSummary) return;
     if (currentQuestionIndex < totalQuestions - 1) {
       setCurrentQuestionIndex((previous) => previous + 1);
       return;
     }
     setShowSummary(true);
-  };
+  }, [isAnswered, showSummary, currentQuestionIndex, totalQuestions]);
 
   const handleRestart = () => {
     setAnswers(Array.from({ length: totalQuestions }, () => null));
@@ -147,52 +151,151 @@ export default function QuizPage() {
     setShowSummary(false);
   };
 
+  // Keyboard navigation shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (showSummary) return;
+
+      if (e.key === "ArrowRight" || e.key === "Enter") {
+        if (isAnswered) handleNext();
+      } else if (e.key === "ArrowLeft") {
+        handlePrevious();
+      } else if (["1", "2", "3", "4"].includes(e.key)) {
+        const optionIndex = parseInt(e.key, 10) - 1;
+        if (optionIndex < currentQuestion.options.length) {
+          handleSelectOption(optionIndex);
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [
+    isAnswered,
+    showSummary,
+    currentQuestionIndex,
+    handleNext,
+    handlePrevious,
+  ]);
+
+  // Performance rating message
+  const getScoreBadge = () => {
+    const percentage = (score / totalQuestions) * 100;
+    if (percentage === 100)
+      return {
+        label: "Perfect Score! Pure Wisdom 🌟",
+        color: "text-amber-600 bg-amber-50 border-amber-200",
+      };
+    if (percentage >= 80)
+      return {
+        label: "Great Job! Keep Learning 📖",
+        color: "text-emerald-600 bg-emerald-50 border-emerald-200",
+      };
+    if (percentage >= 50)
+      return {
+        label: "Good Effort! Review & Retry 💪",
+        color: "text-blue-600 bg-blue-50 border-blue-200",
+      };
+    return {
+      label: "Needs Practice 🌿",
+      color: "text-gray-600 bg-gray-50 border-gray-200",
+    };
+  };
+
   return (
-    <main className="min-h-screen bg-[#FCFAF7] px-4 py-8 text-[#3A251B] sm:px-6 lg:px-10">
-      <div className="mx-auto w-full max-w-5xl">
-        <header className="mb-10 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            {/* Icon or sth */}
-            <h1 className="text-3xl font-semibold tracking-tight">
+    <main className="min-h-screen bg-[#FCFAF7] px-4 py-8 text-[#2B211C] sm:px-6 lg:px-10 flex flex-col justify-between select-none">
+      <div className="mx-auto w-full max-w-4xl">
+        {/* Top Header */}
+        <header className="mb-8 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[#2B211C]">
               Wisdom Quiz
             </h1>
           </div>
           <button
             type="button"
             onClick={() => router.push("/wisdom-quiz")}
-            className="rounded-xl border border-[#E7DCCF] bg-white px-5 py-2.5 text-sm font-medium text-[#7A665A] transition hover:border-[#D9B77A] hover:text-[#3A251B]"
+            className="rounded-xl border border-[#ECE6DD] bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-[#55473F] hover:border-[#F6B73C] hover:text-[#4A2316] transition-colors cursor-pointer"
           >
-            Exit Quiz <span aria-hidden="true">✕</span>
+            Exit Quiz{" "}
+            <span aria-hidden="true" className="ml-1">
+              ✕
+            </span>
           </button>
         </header>
 
         {showSummary ? (
-          <section className="rounded-3xl border border-[#EADFD4] bg-white p-8 shadow-[0_16px_40px_rgba(114,77,49,0.08)]">
-            <h2 className="text-3xl font-semibold">Quiz Completed!</h2>
-            <p className="mt-3 text-lg text-[#6E5A4F]">
-              You scored{" "}
-              <span className="font-semibold text-[#3A251B]">{score}</span> out
-              of{" "}
-              <span className="font-semibold text-[#3A251B]">
-                {totalQuestions}
+          /* Summary Card */
+          <section className="rounded-3xl border border-[#ECE6DD] bg-white p-6 sm:p-10 shadow-sm text-center space-y-6">
+            <div className="mx-auto w-16 h-16 bg-[#F6B73C]/20 rounded-full flex items-center justify-center text-[#4A2316]">
+              <Trophy className="w-8 h-8 text-[#F6B73C]" />
+            </div>
+
+            <div className="space-y-1">
+              <span
+                className={`inline-block px-3 py-1 rounded-full text-xs font-bold border ${getScoreBadge().color}`}
+              >
+                {getScoreBadge().label}
               </span>
-              .
-            </p>
-            <p className="mt-2 text-[#6E5A4F]">
-              Answered: {answeredCount}/{totalQuestions}
-            </p>
-            <div className="mt-8 flex flex-wrap gap-4">
+              <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#2B211C]">
+                Quiz Completed!
+              </h2>
+            </div>
+
+            <div className="p-6 bg-[#FCFAF7] rounded-2xl border border-[#ECE6DD] max-w-sm mx-auto space-y-2">
+              <p className="text-4xl font-bold text-[#4A2316]">
+                {score}{" "}
+                <span className="text-lg font-normal text-[#8E8077]">
+                  / {totalQuestions}
+                </span>
+              </p>
+              <p className="text-xs font-semibold text-[#55473F]">
+                Accuracy: {Math.round((score / totalQuestions) * 100)}%
+              </p>
+            </div>
+
+            {/* Answer Breakdown */}
+            <div className="max-w-md mx-auto pt-2 space-y-2 text-left">
+              <p className="text-xs font-bold uppercase text-[#8E8077] tracking-wider mb-2">
+                Question Breakdown
+              </p>
+              {questions.map((q, idx) => {
+                const userAns = answers[idx];
+                const isUserCorrect = userAns === q.correctOption;
+                return (
+                  <div
+                    key={q.id}
+                    className="flex items-center justify-between p-3 rounded-xl border border-[#ECE6DD] bg-[#FCFAF7] text-xs"
+                  >
+                    <span className="font-medium text-[#2B211C] truncate max-w-[240px]">
+                      {idx + 1}. {q.question}
+                    </span>
+                    {isUserCorrect ? (
+                      <span className="flex items-center gap-1 text-emerald-600 font-bold shrink-0">
+                        <CheckCircle2 className="w-4 h-4" /> Correct
+                      </span>
+                    ) : (
+                      <span className="flex items-center gap-1 text-rose-500 font-bold shrink-0">
+                        <XCircle className="w-4 h-4" /> Incorrect
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="pt-4 flex flex-wrap justify-center gap-4">
               <button
                 type="button"
                 onClick={handleRestart}
-                className="rounded-xl border border-[#E3D5C7] bg-white px-7 py-3 font-medium text-[#3A251B] transition hover:border-[#D8C2A8]"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#ECE6DD] bg-white px-6 py-3 font-semibold text-[#2B211C] hover:bg-[#F8F4EE] transition-colors cursor-pointer"
               >
-                Restart Quiz
+                <RotateCcw className="w-4 h-4" /> Restart Quiz
               </button>
               <button
                 type="button"
                 onClick={() => router.push("/wisdom-quiz")}
-                className="rounded-xl bg-gradient-to-r from-[#472315] to-[#2C130B] px-7 py-3 font-medium text-white transition hover:opacity-90"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#4A2316] hover:bg-[#5D2E1D] px-6 py-3 font-semibold text-white transition-colors cursor-pointer"
               >
                 Back to Dashboard
               </button>
@@ -200,95 +303,93 @@ export default function QuizPage() {
           </section>
         ) : (
           <>
-            <section className="mb-8 flex items-start justify-between gap-5">
+            {/* Progress Section */}
+            <section className="mb-6 flex items-center justify-between gap-6">
               <div className="flex-1">
-                <p className="mb-3 text-center text-sm text-[#6E5A4F]">
-                  {/* Display chapter title */}
-                  📖 Chapter 2: The Importance of Purity in Life
+                <p className="mb-2 text-center text-xs sm:text-sm font-semibold text-[#55473F] flex items-center justify-center gap-1.5">
+                  <BookOpen className="w-4 h-4 text-[#F6B73C]" />
+                  Chapter 2: The Importance of Purity in Life
                 </p>
-                <div className="mx-auto h-2 w-full max-w-2xl overflow-hidden rounded-full bg-[#EEE4D8]">
+                <div className="mx-auto h-2.5 w-full max-w-xl overflow-hidden rounded-full bg-[#ECE6DD]">
                   <div
-                    className="h-full rounded-full bg-[#F5A623] transition-all duration-300"
+                    className="h-full rounded-full bg-[#F6B73C] transition-all duration-300"
                     style={{ width: `${progressPercentage}%` }}
                   />
                 </div>
-                <p className="mt-3 text-center text-lg text-[#5A463C]">
-                  {currentQuestionIndex + 1} of {totalQuestions} Questions
+                <p className="mt-2 text-center text-xs font-semibold text-[#8E8077]">
+                  Question {currentQuestionIndex + 1} of {totalQuestions}
                 </p>
-              </div>
-              <div className="hidden shrink-0 items-center justify-center md:flex">
-                <div className="relative flex h-20 w-20 items-center justify-center">
-                  <svg className="h-20 w-20 -rotate-90">
-                    <circle
-                      cx="40"
-                      cy="40"
-                      r={circleRadius}
-                      fill="none"
-                      stroke="#EEE4D8"
-                      strokeWidth={circleStroke}
-                    />
-                    <circle
-                      cx="40"
-                      cy="40"
-                      r={circleRadius}
-                      fill="none"
-                      stroke="#F5A623"
-                      strokeWidth={circleStroke}
-                      strokeDasharray={circleCircumference}
-                      strokeDashoffset={dashOffset}
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                  <div className="absolute text-center">
-                    <p className="text-xl font-semibold leading-none">
-                      {progressPercentage}%
-                    </p>
-                    <p className="text-[10px] text-[#7C685E]">Progress</p>
-                  </div>
-                </div>
               </div>
             </section>
 
-            <section className="rounded-3xl border border-[#EADFD4] bg-white px-4 py-8 shadow-[0_16px_40px_rgba(114,77,49,0.08)] sm:px-8 max-h-[80vh] overflow-y-auto">
-              <p className="mx-auto mb-5 w-fit rounded-full bg-[#F7EEDF] px-5 py-2 text-sm font-medium text-[#9A6E43]">
-                Question {currentQuestion.id}
-              </p>
-              <h2 className="mx-auto max-w-3xl text-center text-xl leading-snug font-semibold text-[#341E13]">
+            {/* Question Card */}
+            <section className="rounded-3xl border border-[#ECE6DD] bg-white p-6 sm:p-8 shadow-xs">
+              <div className="flex justify-between items-center mb-4">
+                <span className="rounded-full bg-[#FFF1DD] px-3.5 py-1 text-xs font-bold text-[#4A2316]">
+                  Question {currentQuestion.id}
+                </span>
+                <span className="text-xs text-[#8E8077] hidden sm:block">
+                  Press 1-4 to select answer
+                </span>
+              </div>
+
+              <h2 className="mx-auto max-w-2xl text-center text-lg sm:text-xl font-bold leading-snug text-[#2B211C] mb-6">
                 {currentQuestion.question}
               </h2>
 
-              <div className="mx-auto my-4 flex max-w-4xl items-center gap-3 text-[#E3D8CA]">
-                <span className="h-px flex-1 bg-[#EEE4D8]" />
-                <span className="text-lg">🪷</span>
-                <span className="h-px flex-1 bg-[#EEE4D8]" />
-              </div>
-
-              <ul className="mx-auto max-w-4xl space-y-4">
+              {/* Options List */}
+              <ul className="mx-auto max-w-2xl space-y-3">
                 {currentQuestion.options.map((option, index) => {
-                  const checked = selectedOption === index;
-                  const highlight = checked;
+                  const isSelected = selectedOption === index;
+                  const isCorrectOption =
+                    index === currentQuestion.correctOption;
+
+                  let borderStyle =
+                    "border-[#ECE6DD] bg-white hover:border-[#F6B73C]";
+                  let badgeBg = "bg-[#F8F4EE] text-[#55473F]";
+
+                  if (isAnswered) {
+                    if (isCorrectOption) {
+                      borderStyle =
+                        "border-emerald-500 bg-emerald-50/60 text-emerald-950 font-medium";
+                      badgeBg = "bg-emerald-500 text-white";
+                    } else if (isSelected && !isCorrect) {
+                      borderStyle =
+                        "border-rose-400 bg-rose-50/60 text-rose-950";
+                      badgeBg = "bg-rose-500 text-white";
+                    } else {
+                      borderStyle = "border-[#ECE6DD] opacity-50";
+                    }
+                  }
+
                   return (
                     <li key={option}>
                       <button
                         type="button"
+                        disabled={isAnswered}
                         onClick={() => handleSelectOption(index)}
-                        className={`flex w-full items-center gap-5 rounded-2xl border px-5 py-5 text-left transition ${
-                          highlight
-                            ? "border-[#F5A623] bg-[#FFF9F0]"
-                            : "border-[#E9DFD2] bg-white hover:border-[#E1CFB3]"
-                        }`}
+                        className={`flex w-full items-center justify-between rounded-xl border px-4 py-3.5 text-left transition-all ${
+                          isAnswered ? "cursor-default" : "cursor-pointer"
+                        } ${borderStyle}`}
                       >
-                        <span
-                          className={`relative h-6 w-6 shrink-0 rounded-full border ${
-                            checked ? "border-[#4C281A]" : "border-[#DCCFBE]"
-                          }`}
-                        >
-                          {checked ? (
-                            <span className="absolute inset-1 rounded-full bg-[#4C281A]" />
-                          ) : null}
-                        </span>
-                        <span className="text-lg leading-6 text-[#3A251B]">
-                          {option}
+                        <div className="flex items-center gap-3">
+                          <span
+                            className={`w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 ${badgeBg}`}
+                          >
+                            {index + 1}
+                          </span>
+                          <span className="text-sm sm:text-base leading-snug">
+                            {option}
+                          </span>
+                        </div>
+
+                        <span className="shrink-0 ml-2">
+                          {isAnswered && isCorrectOption && (
+                            <Check className="w-5 h-5 text-emerald-600 stroke-[3]" />
+                          )}
+                          {isAnswered && isSelected && !isCorrect && (
+                            <X className="w-5 h-5 text-rose-500 stroke-[3]" />
+                          )}
                         </span>
                       </button>
                     </li>
@@ -296,57 +397,67 @@ export default function QuizPage() {
                 })}
               </ul>
 
-              {isAnswered ? (
-                <div className="relative mx-auto mt-8 max-w-4xl overflow-hidden rounded-2xl border border-[#EFE3D4] bg-[#FFFCF7] p-5">
-                  <p className="mb-3 flex items-center gap-2 font-semibold text-[#734B1A]">
-                    <span>{isCorrect ? "✨" : "ℹ️"}</span>
-                    {isCorrect ? "Correct Answer" : "Review This Concept"}
+              {/* Explanation Box */}
+              {isAnswered && (
+                <div className="relative mx-auto mt-6 max-w-2xl overflow-hidden rounded-2xl border border-[#ECE6DD] bg-[#FFFBF5] p-5">
+                  <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#4A2316]">
+                    <HelpCircle className="w-4 h-4 text-[#F6B73C]" />
+                    <span>
+                      {isCorrect ? "✨ Correct Answer" : "ℹ️ Explanation"}
+                    </span>
                   </p>
-                  <p className="max-w-3xl text-[15px] leading-7 text-[#5F4B40]">
+                  <p className="text-sm leading-relaxed text-[#55473F] relative z-10">
                     {currentQuestion.explanation}
                   </p>
                   <Image
                     src={lotus}
                     alt=""
                     aria-hidden="true"
-                    className="pointer-events-none absolute right-0 bottom-0 h-28 w-28 opacity-20"
+                    className="pointer-events-none absolute -right-2 -bottom-2 h-24 w-24 opacity-10 select-none"
                   />
                 </div>
-              ) : null}
+              )}
 
-              <div className="mx-auto mt-10 flex max-w-4xl flex-wrap items-center justify-between gap-4">
+              {/* Navigation Controls */}
+              <div className="mx-auto mt-8 flex max-w-2xl items-center justify-between gap-4 pt-4 border-t border-[#ECE6DD]">
                 <button
                   type="button"
                   onClick={handlePrevious}
                   disabled={currentQuestionIndex === 0}
-                  className="inline-flex min-w-40 items-center justify-center gap-2 rounded-xl border border-[#E2D6C7] bg-white px-6 py-3 font-medium text-[#493629] transition enabled:hover:border-[#D1B693] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#ECE6DD] bg-white px-5 py-2.5 text-sm font-semibold text-[#55473F] hover:bg-[#F8F4EE] disabled:cursor-not-allowed disabled:opacity-40 transition-colors cursor-pointer"
                 >
-                  ← Previous
+                  <ArrowLeft className="w-4 h-4" /> Previous
                 </button>
+
                 <button
                   type="button"
                   onClick={handleNext}
                   disabled={!isAnswered}
-                  className="inline-flex min-w-48 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#4D2417] to-[#2E140C] px-6 py-3 font-medium text-white transition enabled:hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#4A2316] hover:bg-[#5D2E1D] px-6 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40 transition-colors cursor-pointer"
                 >
                   {currentQuestionIndex === totalQuestions - 1
-                    ? "See Result"
-                    : "Next Question"}{" "}
-                  →
+                    ? "See Results"
+                    : "Next Question"}
+                  <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
             </section>
-
-            <footer className="mt-10 text-center text-xl text-[#7A6556]">
-              <p>
-                “Books are the basis. Preaching is the essence. Purity is the
-                power. Utility is the principle.”
-              </p>
-              <p className="mt-2 text-lg italic">— Srila Prabhupada</p>
-            </footer>
           </>
         )}
       </div>
+
+      {/* Footer */}
+      {!showSummary && (
+        <footer className="mt-10 text-center text-xs sm:text-sm text-[#8E8077] py-4">
+          <p className="italic">
+            &ldquo;Books are the basis. Preaching is the essence. Purity is the
+            power. Utility is the principle.&rdquo;
+          </p>
+          <p className="mt-1 font-semibold text-[#4A2316] not-italic">
+            — Srila Prabhupada
+          </p>
+        </footer>
+      )}
     </main>
   );
 }
