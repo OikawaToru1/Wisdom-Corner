@@ -1,6 +1,6 @@
 "use client";
 
-import {useState} from "react";
+import {useState, useEffect} from "react";
 
 export default function Register() {
     const [name, setName] = useState("");
@@ -12,10 +12,45 @@ export default function Register() {
         console.log("Name:", name);
         console.log("Email:", email);
         console.log("Password:", password);
-        setName("");
-        setEmail("");
-        setPassword("");
+
+        try{
+            fetch("/api/auth/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ name, email, password }),
+        })
+        .then((response) => {
+            if (!response.ok) {
+                throw new Error("Registration failed");
+            }
+            return response.json();
+        })
+        .then((data) => {
+            console.log("Registration successful:", data);
+            // Handle successful registration (e.g., redirect, show success message, etc.)
+        })
+        .catch((error) => {
+            console.error("Error during registration:", error);
+            // Handle registration error (e.g., show error message)
+        });
+       
+        }
+        catch(error){
+            console.error("Error during registration:", error);
+            // Handle registration error (e.g., show error message)
+        }
+        finally{
+            setName("");
+            setEmail("");
+            setPassword("");
+        }
     };
+
+    useEffect(() => {
+        
+    }, []);
 
     return (
         <div className="flex flex-col items-center justify-center min-h-screen py-2 bg-gray-100">

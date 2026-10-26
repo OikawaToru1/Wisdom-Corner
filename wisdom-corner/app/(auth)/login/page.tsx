@@ -1,26 +1,67 @@
 "use client";
 
 import {useState, useEffect} from "react";
+import {useRouter} from "next/navigation";
+
 
 export default function Login() {
+
+    
+    const router = useRouter();
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
+    const [error, setError] = useState("");
+    const [loading,setLoading] = useState(false);
 
-    const handleLogin = () => {
+    const handleLogin = (e : React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        setLoading(true);
+        setError("");
         // Handle login logic here
         console.log("Username:", username);
         console.log("Password:", password);
-        setUsername("");
-        setPassword("");
+        
+        try{
+            const res = fetch("/api/auth/login",{
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ username, password })
+            })
+            .then((response) => {
+                if (!response.ok) {
+                    throw new Error("Login failed");
+                }
+                return response.json();
+            })
+            .then((data) => {
+                console.log("Login successful:", data);
+                router.push("/wisdom-quiz"); // Redirect to the dashboard or desired page after successful login
+                router.refresh(); // Refresh the page to update the state after login
+                // Handle successful login (e.g., redirect, store token, etc.)
+            })
+            .catch((error) => {
+                console.error("Error during login:", error);
+                setError("Login failed. Please check your credentials.");
+            })
+            .finally(() => {
+                setLoading(false);
+            }); 
+        }catch(error){
+            console.error("Error during login:", error);
+            setError("Login failed. Please check your credentials.");
+            setLoading(false);
+        }
     };
 
-    useEffect(()=>{
-        
-    },[])
+   useEffect(()=>{
+
+   },[])
     return (
         <div className="flex flex-col items-center justify-center min-h-screen py-2 bg-gray-100">
             <h1 className="text-3xl font-bold mb-6">Login</h1>
-            <form className="bg-white shadow-md rounded px-8 pt-6 pb-8 mb-4 w-full max-w-sm">
+            <form onSubmit={handleLogin}  className="bg-white shadow-md rounded px-8 pt-6 pb-8 mb-4 w-full max-w-sm">
                 <div className="mb-4">
                     <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="username">
                         Username
@@ -50,8 +91,8 @@ export default function Login() {
                 <div className="flex items-center justify-between">
                     <button
                         className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
-                        type="button"
-                        onClick={handleLogin}
+                        type="submit"
+                        disabled={loading}  
                     >
                         Sign In
                     </button>
