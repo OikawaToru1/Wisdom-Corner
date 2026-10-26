@@ -51,7 +51,7 @@ export default function Header() {
             type="button"
             className="bg-[#4A2316] hover:bg-[#5D2E1D] text-white text-sm font-medium rounded-md px-4 sm:px-5 py-2 transition-colors cursor-pointer shadow-xs"
           >
-            Login
+            <Link href="/login">Login</Link>
           </button>
         </div>
       </div>
