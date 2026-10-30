@@ -22,14 +22,15 @@ const bookSchema = new mongoose.Schema({
       },
       chapters : [
         {
-          type: mongoose.Schema.Types.ObjectId,
+          type : mongoose.Schema.Types.ObjectId,
           ref: "Chapter",
-        },
-      ],
+          required : true,
+        }
+      ]
 
 
-},{timestamps: true});
+});
 
 bookSchema.plugin(mongooseAggregatePaginate);
 
-export const Book = mongoose.model("Book", bookSchema);
+export const Book = mongoose.models.Book || mongoose.model("Book", bookSchema);
