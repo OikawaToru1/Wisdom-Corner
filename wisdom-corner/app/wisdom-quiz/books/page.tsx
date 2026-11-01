@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -39,26 +39,6 @@ export default function BooksPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // References for the 3 horizontal sliders
-  const row1Ref = useRef<HTMLDivElement>(null);
-  const row2Ref = useRef<HTMLDivElement>(null);
-  const row3Ref = useRef<HTMLDivElement>(null);
-
-  const rowRefs = [row1Ref, row2Ref, row3Ref];
-
-  const scrollSlider = (
-    ref: React.RefObject<HTMLDivElement | null>,
-    direction: "left" | "right",
-  ) => {
-    if (ref.current) {
-      const scrollAmount = 320;
-      ref.current.scrollBy({
-        left: direction === "left" ? -scrollAmount : scrollAmount,
-        behavior: "smooth",
-      });
-    }
-  };
-
   useEffect(() => {
     const controller = new AbortController();
 
@@ -85,125 +65,125 @@ export default function BooksPage() {
   if (loading) {
     return (
       <div className="w-full bg-[#FCFAF7]/35 min-h-screen flex items-center justify-center p-6 text-[#2B211C]">
-        <p className="text-sm font-medium">Loading books...</p>
+        <div className="flex items-center space-x-2">
+          <div className="w-4 h-4 border-2 border-[#4A2316] border-t-transparent rounded-full animate-spin"></div>
+          <p className="text-sm font-medium">Loading books...</p>
+        </div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="w-full bg-[#FCFAF7]/35 min-h-screen flex items-center justify-center p-6 text-red-600">
+      <div className="w-full bg-[#FCFAF7]/35 min-h-screen flex flex-col items-center justify-center p-6 text-red-600 gap-4">
         <p className="text-sm font-medium">Error: {error}</p>
+        <Link
+          href="/"
+          className="px-4 py-2 text-xs font-semibold bg-white border border-[#ECE6DD] text-[#2B211C] rounded-lg hover:bg-[#ECE6DD]/40 transition-colors"
+        >
+          ← Return to Home
+        </Link>
       </div>
     );
   }
 
   if (books.length === 0) {
     return (
-      <div className="w-full bg-[#FCFAF7]/35 min-h-screen flex items-center justify-center p-6 text-[#2B211C]">
+      <div className="w-full bg-[#FCFAF7]/35 min-h-screen flex flex-col items-center justify-center p-6 text-[#2B211C] gap-4">
         <p className="text-sm font-medium">No books found.</p>
+        <Link
+          href="/"
+          className="px-4 py-2 text-xs font-semibold bg-white border border-[#ECE6DD] text-[#2B211C] rounded-lg hover:bg-[#ECE6DD]/40 transition-colors"
+        >
+          ← Return to Home
+        </Link>
       </div>
     );
   }
 
-  // Distribute books evenly across 3 rows
-  const booksPerRow = Math.ceil(books.length / 3);
-  const rows = [
-    { title: "Featured Collection", books: books.slice(0, booksPerRow) },
-    {
-      title: "Popular Recommendations",
-      books: books.slice(booksPerRow, booksPerRow * 2),
-    },
-    { title: "All Available Books", books: books.slice(booksPerRow * 2) },
-  ].filter((row) => row.books.length > 0);
-
   return (
     <div className="w-full bg-[#FCFAF7]/35 min-h-screen flex flex-col justify-between">
-      <div className="w-full px-4 sm:px-6 lg:px-8 py-6 space-y-8">
-        {/* Header Title Section */}
-        <div className="border-b border-[#ECE6DD] pb-4">
-          <h1 className="text-2xl font-bold text-[#2B211C]">Book Library</h1>
-          <p className="text-sm text-[#B4A89F] mt-1">
-            Explore our complete collection of spiritual literature and wisdom
-            guides.
-          </p>
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        {/* Navigation & Header Section */}
+        <div className="border-b border-[#ECE6DD] pb-5 space-y-4">
+          <div className="flex items-center justify-between">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2 text-xs font-semibold text-[#4A2316] bg-white border border-[#ECE6DD] px-3 py-1.5 rounded-lg hover:border-[#F6B73C] hover:bg-white/80 transition-all shadow-sm"
+            >
+              <span>←</span> Back to Home
+            </Link>
+            <nav className="text-xs text-[#B4A89F] hidden sm:flex items-center gap-2">
+              <Link href="/" className="hover:text-[#4A2316] transition-colors">
+                Home
+              </Link>
+              <span>/</span>
+              <span className="text-[#2B211C] font-medium">Book Library</span>
+            </nav>
+          </div>
+
+          <div>
+            <h1 className="text-2xl font-bold text-[#2B211C]">Book Library</h1>
+            <p className="text-sm text-[#B4A89F] mt-1">
+              Explore our complete collection of spiritual literature and wisdom
+              guides.
+            </p>
+          </div>
         </div>
 
-        {/* 3 Slider Rows */}
-        {rows.map((row, rowIndex) => {
-          const currentRef = rowRefs[rowIndex];
-
-          return (
-            <section key={rowIndex} className="space-y-4">
-              <h2 className="text-xl font-bold text-[#2B211C]">{row.title}</h2>
-
-              <div
-                ref={currentRef}
-                className="flex gap-4 overflow-x-auto scrollbar-none pb-2 scroll-smooth"
-              >
-                {row.books.map((book) => (
-                  <div className="shrink-0 w-72 md:w-80" key={book._id}>
-                    <Link
-                      href={`/wisdom-quiz/books/${book._id}`}
-                      className="group flex flex-col h-full bg-white border border-[#ECE6DD] rounded-xl overflow-hidden hover:border-[#F6B73C] transition-all cursor-pointer shadow-sm"
-                    >
-                      <div className="relative aspect-[4/3] w-full bg-[#FCFAF7] border-b border-[#ECE6DD]">
-                        <Image
-                          src={book.image}
-                          alt={book.title}
-                          fill
-                          sizes="(max-width: 768px) 288px, 320px"
-                          className="object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                      </div>
-
-                      <div className="flex flex-1 flex-col p-4 space-y-2">
-                        <h3 className="text-base font-bold text-[#2B211C] line-clamp-1">
-                          {book.title}
-                        </h3>
-                        <p className="text-xs font-medium text-[#4A2316]">
-                          by {book.author}
-                        </p>
-                        <p className="text-xs text-[#B4A89F] line-clamp-2 leading-relaxed">
-                          {book.description}
-                        </p>
-                        <div className="mt-auto pt-3 border-t border-[#ECE6DD]/60 flex items-center justify-between text-xs text-[#B4A89F]">
-                          <span>
-                            {book.chapters.length} chapter
-                            {book.chapters.length !== 1 && "s"}
-                          </span>
-                          <span className="text-[#4A2316] font-medium group-hover:underline">
-                            Read →
-                          </span>
-                        </div>
-                      </div>
-                    </Link>
+        {/* Scrollable Container with Standard Bookstore Grid */}
+        <div className="max-h-[calc(100vh-250px)] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-[#ECE6DD] scrollbar-track-transparent">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 pb-6">
+            {books.map((book) => (
+              <div key={book._id} className="flex flex-col h-full">
+                <Link
+                  href={`/wisdom-quiz/books/${book._id}`}
+                  className="group flex flex-col h-full bg-white border border-[#ECE6DD] rounded-xl overflow-hidden hover:border-[#F6B73C] hover:shadow-md transition-all cursor-pointer"
+                >
+                  {/* Standard Bookstore Image Container (Capped height & aspect-2/3) */}
+                  <div className="w-full bg-[#FCFAF7] border-b border-[#ECE6DD] p-4 flex items-center justify-center h-64">
+                    <div className="relative h-full aspect-[2/3] drop-shadow-md group-hover:drop-shadow-xl transition-all duration-300">
+                      <Image
+                        src={book.image}
+                        alt={book.title}
+                        fill
+                        sizes="(max-width: 640px) 160px, (max-width: 1024px) 180px, 200px"
+                        className="object-contain rounded-sm group-hover:scale-105 transition-transform duration-300"
+                      />
+                    </div>
                   </div>
-                ))}
-              </div>
 
-              {/* Prev / Next controls per row */}
-              <div className="flex justify-end gap-2 pt-1">
-                <button
-                  onClick={() => scrollSlider(currentRef, "left")}
-                  className="px-3 py-1.5 text-sm font-medium border border-[#ECE6DD] bg-white text-[#2B211C] rounded-md hover:bg-[#ECE6DD]/50 transition-colors cursor-pointer"
-                >
-                  Prev
-                </button>
-                <button
-                  onClick={() => scrollSlider(currentRef, "right")}
-                  className="px-3 py-1.5 text-sm font-medium border border-[#ECE6DD] bg-white text-[#2B211C] rounded-md hover:bg-[#ECE6DD]/50 transition-colors cursor-pointer"
-                >
-                  Next
-                </button>
+                  {/* Book Info */}
+                  <div className="flex flex-1 flex-col p-4 space-y-2">
+                    <h3 className="text-base font-bold text-[#2B211C] line-clamp-1 group-hover:text-[#4A2316] transition-colors">
+                      {book.title}
+                    </h3>
+                    <p className="text-xs font-semibold text-[#4A2316]">
+                      by {book.author}
+                    </p>
+                    <p className="text-xs text-[#B4A89F] line-clamp-2 leading-relaxed">
+                      {book.description}
+                    </p>
+
+                    <div className="mt-auto pt-3 border-t border-[#ECE6DD]/60 flex items-center justify-between text-xs text-[#B4A89F]">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#FCFAF7] border border-[#ECE6DD] text-[11px] font-medium text-[#2B211C]">
+                        {book.chapters.length} chapter
+                        {book.chapters.length !== 1 && "s"}
+                      </span>
+                      <span className="text-[#4A2316] font-semibold group-hover:underline">
+                        Read →
+                      </span>
+                    </div>
+                  </div>
+                </Link>
               </div>
-            </section>
-          );
-        })}
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* Footer */}
-      <footer className="bg-[#FCFAF7] border-t border-[#ECE6DD] text-center text-xs text-[#B4A89F] py-3 mt-8">
+      <footer className="bg-[#FCFAF7] border-t border-[#ECE6DD] text-center text-xs text-[#B4A89F] py-3 mt-auto">
         &copy; {new Date().getFullYear()} Wisdom Corner. All rights reserved.
       </footer>
     </div>
