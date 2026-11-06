@@ -1,20 +1,38 @@
-import Link from "next/link";
+import type { Metadata, Viewport } from "next";
+import Hero from "@/components/landing/Hero";
+import Practices from "@/components/landing/Practices";
+import Library from "@/components/landing/Library";
+import Closing from "@/components/landing/Closing";
+import Footer from "@/components/landing/Footer";
+import SmoothScroll from "@/components/landing/SmoothScroll";
+import { eczar, mukta } from "@/components/landing/fonts";
+
+export const metadata: Metadata = {
+  title: "Wisdom Corner",
+  description:
+    "A quiet corner for spiritual seekers: a japa counter, a new śloka every day, and quizzes on the books of Srila Prabhupada.",
+  openGraph: {
+    title: "Wisdom Corner",
+    description:
+      "Chant your rounds, learn a new śloka each morning, and test your understanding of Srila Prabhupada’s books.",
+    type: "website",
+  },
+};
+
+// Colours the mobile browser bar to match the night sky of the hero.
+export const viewport: Viewport = { themeColor: "#140d09" };
 
 export default function Home() {
   return (
-    <div className="">
-      <div className="w-full h-200 flex justify-center items-center bg-gradient-to-r from-[#F6B73C] to-[#2B211C]">
-        <div className="text-center">
-          <h1 className="text-4xl font-bold text-white mb-4">Welcome to Wisdom Corner</h1>
-          <p className="text-lg text-white mb-6">Your gateway to knowledge and enlightenment.</p>
-          <Link href="/wisdom-quiz">
-            <button className="bg-white text-[#2B211C] px-6 py-3 rounded-md font-semibold hover:bg-gray-200 transition-colors duration-300">
-              Start Your Journey
-            </button>
-          </Link>
-        </div>
-      </div>
-    </div>
+    <main
+      className={`${eczar.variable} ${mukta.variable} bg-night font-body text-lamplit antialiased`}
+    >
+      <SmoothScroll />
+      <Hero />
+      <Practices />
+      <Library />
+      <Closing />
+      <Footer />
+    </main>
   );
-
 }

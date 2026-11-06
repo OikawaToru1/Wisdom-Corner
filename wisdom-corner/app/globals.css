@@ -1,2 +1,101 @@
 @import "tailwindcss";
 
+/*
+ * Wisdom Corner palette — the landing page moves from night (lamp-lit),
+ * through dawn, into the parchment daylight the rest of the app lives in.
+ */
+@theme {
+  --color-night: #140d09;
+  --color-ember: #2b211c;
+  --color-maroon: #4a1c14;
+  --color-saffron: #f6b73c;
+  --color-flame: #ffe6a8;
+  --color-parchment: #f8f3ea;
+  --color-lamplit: #eadbc0;
+  --color-dusk: #a8927a;
+  --color-ink-soft: #6b5646;
+  --color-hairline: #e7dccb;
+}
+
+/* Font variables come from next/font on the landing wrapper, so resolve them inline. */
+@theme inline {
+  --font-display: var(--font-eczar), Georgia, serif;
+  --font-body: var(--font-mukta), system-ui, sans-serif;
+}
+
+html {
+  background: var(--color-night);
+}
+
+body {
+  background: var(--color-night);
+  color: var(--color-lamplit);
+}
+
+/* Lenis smooth scrolling (mirrors lenis/dist/lenis.css) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* A small lamp's flame never sits perfectly still. */
+@keyframes diya-flicker {
+  0%,
+  100% {
+    transform: scale(1, 1) skewX(0deg);
+  }
+  25% {
+    transform: scale(0.96, 1.05) skewX(-2deg);
+  }
+  50% {
+    transform: scale(1.03, 0.95) skewX(1.5deg);
+  }
+  75% {
+    transform: scale(0.98, 1.03) skewX(2deg);
+  }
+}
+
+.diya-flicker {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: diya-flicker 1.8s ease-in-out infinite;
+}
+
+/* A ring of light around the bead just counted on the japa mala. */
+@keyframes bead-pulse {
+  from {
+    transform: scale(0.4);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+.bead-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bead-pulse 0.6s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .diya-flicker,
+  .bead-pulse {
+    animation: none;
+  }
+  .bead-pulse {
+    opacity: 0;
+  }
+}
+
+/* Fine film grain for the night sections. */
+.grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+}
