@@ -1,4 +1,4 @@
-import BookCard from "@/app/wisdom-quiz/BookCard";
+import BookCard from "@/app/wisdom-quiz/(main)/BookCard";
 import bookImage from "../../public/book.png";
 
 interface BooksSectionProps{
