@@ -14,6 +14,7 @@ import {
   ChevronRight,
   ArrowLeft,
   CheckCircle2,
+  ExternalLink,
 } from "lucide-react";
 import SideBar from "../../(main)/SideBar";
 import { useBookmarks } from "@/lib/hooks/useBookmark";
@@ -32,6 +33,14 @@ interface Book {
   description: string;
   image: string;
   chapters: ChapterSummary[];
+  link?: string;
+}
+
+function normalizeExternalUrl(url?: string): string {
+  if (!url) return "";
+  const trimmed = url.trim();
+  if (!trimmed) return "";
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
 }
 
 export default function BookDetailPage() {
@@ -138,6 +147,8 @@ export default function BookDetailPage() {
     book.chapters.find((ch) => !isChapterCompleted(book._id, ch._id)) ??
     book.chapters[0];
 
+  const externalBookUrl = normalizeExternalUrl(book.link);
+
   return (
     <div className="bg-[#FCFAF7] h-screen w-screen overflow-hidden flex">
       {/* Sidebar - let SideBar handle mobile rail vs desktop width */}
@@ -215,7 +226,7 @@ export default function BookDetailPage() {
                     </div>
 
                     {/* Action Buttons */}
-                    <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 pt-4">
+                    <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-4">
                       {nextChapter && (
                         <Link
                           href={`/wisdom-quiz/books/${book._id}/chapters/${nextChapter._id}`}
@@ -229,6 +240,18 @@ export default function BookDetailPage() {
                               ? "Review Quiz"
                               : "Start Quiz"}
                         </Link>
+                      )}
+
+                      {externalBookUrl && (
+                        <a
+                          href={externalBookUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/30 hover:border-amber-200 text-amber-100 hover:text-white font-medium px-5 py-2.5 rounded-lg transition-colors text-sm"
+                        >
+                          <span>Read Book</span>
+                          <ExternalLink className="w-4 h-4 text-[#F6B73C]" />
+                        </a>
                       )}
 
                       <button
@@ -262,9 +285,23 @@ export default function BookDetailPage() {
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* About Book Card */}
                 <div className="lg:col-span-2 bg-white p-6 rounded-2xl border border-[#ECE6DD] shadow-xs space-y-3">
-                  <div className="flex items-center gap-2.5 text-[#2B211C]">
-                    <BookOpen className="w-5 h-5 text-[#F6B73C]" />
-                    <h2 className="text-lg font-bold">About the Book</h2>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5 text-[#2B211C]">
+                      <BookOpen className="w-5 h-5 text-[#F6B73C]" />
+                      <h2 className="text-lg font-bold">About the Book</h2>
+                    </div>
+
+                    {externalBookUrl && (
+                      <a
+                        href={externalBookUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4A2316] hover:text-[#2B211C] underline underline-offset-4"
+                      >
+                        <span>Read on Vedabase</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    )}
                   </div>
                   <p className="text-[#55473F] text-sm leading-relaxed">
                     {book.description}
