@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   },
 };
 
-// Colours the mobile browser bar to match the night sky of the hero.
+
 export const viewport: Viewport = { themeColor: "#140d09" };
 
 export default function Home() {
