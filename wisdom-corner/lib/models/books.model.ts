@@ -20,6 +20,12 @@ const bookSchema = new mongoose.Schema({
         type: String,
         required: true,
       },
+      level : {
+        type: String,
+        required: true,
+        enum: ["Beginner", "Intermediate", "Advanced"],
+        index: true,
+      },
       chapters : [
         {
           type : mongoose.Schema.Types.ObjectId,
