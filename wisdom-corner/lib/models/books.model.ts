@@ -32,7 +32,12 @@ const bookSchema = new mongoose.Schema({
           ref: "Chapter",
           required : true,
         }
-      ]
+      ],
+      link : {
+        type: String,
+        trim: true,
+        default: "",
+      },
 
 
 });
