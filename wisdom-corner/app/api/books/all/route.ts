@@ -10,15 +10,17 @@ export async function GET() {
   try {
     await connectDB();
 
-    // const result = await Book.updateMany(
-    //   { level: { $in: [null, ""] } },
-    //   { $set: { level: "Beginner" } },
-    // );
+  //  const result = await Book.updateMany(
+  //    { link: { $in: [null, ""] } },
+  //    { $set: { link: "https://vedabase.io/en/library/" } },
+  //    { strict: false },
+  //  );
 
-    // console.log(`Updated ${result.modifiedCount} books with default level.`);
-
+  //  console.log(
+  //    `Updated ${result.modifiedCount} books with default Vedabase link.`,
+  //  );
     const books = await Book.find({})
-      .select("title author description image level chapters")
+      .select("title author description image level link chapters")
       .populate("chapters", "number title")
       .lean()
       .exec();
