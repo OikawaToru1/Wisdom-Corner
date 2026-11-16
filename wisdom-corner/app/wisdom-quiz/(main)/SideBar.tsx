@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import Lotus from "../../../public/lotus.svg";
@@ -14,7 +14,11 @@ import {
   ListSortDescending,
   BookmarkCheck,
   Podium,
+  LogIn,
+  LogOut,
 } from "lucide-react";
+import { useAuth } from "@/lib/context/AuthContext";
+import { useBookProgress } from "@/lib/hooks/useBookProgress";
 
 const navItems = [
   { label: "Home", href: "/wisdom-quiz", icon: House },
@@ -31,45 +35,64 @@ const navItems = [
 
 export default function SideBar() {
   const pathname = usePathname();
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const {
+    user,
+    loading: authLoading,
+    displayName,
+    avatarUrl,
+    logout,
+  } = useAuth();
+  const { progressMap } = useBookProgress();
 
-  return (
-    <aside
-      className={`hidden md:flex h-full shrink-0 flex-col justify-between bg-white border-r border-[#ECE6DD] select-none overflow-hidden whitespace-nowrap transition-[width] duration-300 ${
-        isCollapsed ? "w-[72px] p-3" : "w-64 lg:w-72 p-5"
-      }`}
-    >
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const totalCompletedChapters = useMemo(
+    () =>
+      Object.values(progressMap).reduce(
+        (sum, book) => sum + Object.keys(book.completedChapters ?? {}).length,
+        0,
+      ),
+    [progressMap],
+  );
+
+  // Level 1 at 0 chapters, advancing 1 level every 3 completed chapters
+  const level =
+    Math.floor(totalCompletedChapters / 3) + 1 ? "Beginner" : "Intermediate";
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  const renderSidebarContent = (collapsed: boolean, onToggle: () => void) => (
+    <>
       {/* Top: logo, toggle, nav */}
       <div>
         <div
           className={`flex items-center mb-6 ${
-            isCollapsed ? "justify-center" : "justify-between"
+            collapsed ? "justify-center" : "justify-between"
           }`}
         >
-          {!isCollapsed && (
+          {!collapsed && (
             <Link
-              href="/wisdom-quiz"
+              href="/"
               className="flex items-center gap-2 focus:outline-none"
             >
-              <Image
-                src="/favicon.ico"
-                alt="Logo"
-                width={36}
-                height={36}
-                className="rounded-full object-cover"
-              />
-              <h2 className="text-lg font-bold text-[#2B211C]">Wisdom Quiz</h2>
+             <FlameMark/>
+              <h2 className="text-lg font-bold text-[#2B211C]">
+                Wisdom Corner
+              </h2>
             </Link>
           )}
 
           <button
-            onClick={() => setIsCollapsed(!isCollapsed)}
+            onClick={onToggle}
             className="p-2 rounded-md text-[#55473F] hover:bg-[#F8F4EE] hover:text-[#4A2316] transition-colors cursor-pointer"
-            aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-            title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             type="button"
           >
-            {isCollapsed ? (
+            {collapsed ? (
               <PanelLeftOpen className="w-5 h-5" />
             ) : (
               <PanelLeftClose className="w-5 h-5" />
@@ -89,10 +112,10 @@ export default function SideBar() {
                 <li key={href}>
                   <Link
                     href={href}
-                    title={isCollapsed ? label : undefined}
+                    title={collapsed ? label : undefined}
                     aria-current={isActive ? "page" : undefined}
                     className={`flex items-center gap-3 rounded-lg py-2.5 text-sm font-medium transition-colors ${
-                      isCollapsed ? "justify-center px-0" : "px-3.5"
+                      collapsed ? "justify-center px-0" : "px-3.5"
                     } ${
                       isActive
                         ? "bg-[#FFF1DD] text-[#4A2316]"
@@ -100,7 +123,7 @@ export default function SideBar() {
                     }`}
                   >
                     <Icon className="w-5 h-5 shrink-0" />
-                    {!isCollapsed && <span className="truncate">{label}</span>}
+                    {!collapsed && <span className="truncate">{label}</span>}
                   </Link>
                 </li>
               );
@@ -109,197 +132,174 @@ export default function SideBar() {
         </nav>
       </div>
 
-      {/* Bottom: quote + profile */}
+      {/* Bottom: Srila Prabhupada quote + user/login footer */}
       <div className="space-y-4 pt-4">
-        {!isCollapsed && (
-          <div className="relative overflow-hidden bg-[#FFFBF5] border border-[#EFE8E1] p-4 rounded-xl text-center whitespace-normal">
-            <p className="text-[#55473F] text-xs lg:text-sm leading-relaxed relative z-10 italic">
-              &ldquo;The more you know, the more you realise how little you
-              know.&rdquo;
-              <span className="block text-[#8E8077] text-xs font-semibold mt-1 not-italic">
-                — Socrates
-              </span>
-            </p>
+        {!collapsed && (
+          <div className="bg-[#FFFBF5] border border-[#EFE8E1] p-4 rounded-xl text-center whitespace-normal space-y-2">
             <Image
               src={Lotus}
               alt=""
-              width={80}
-              height={60}
-              className="w-24 h-auto opacity-10 absolute -left-4 -bottom-4 pointer-events-none select-none"
+              width={36}
+              height={28}
+              className="w-9 h-auto mx-auto opacity-45 pointer-events-none select-none"
             />
+            <p className="text-[#55473F] text-xs lg:text-sm leading-relaxed italic">
+              &ldquo;Real knowledge means to know oneself and one&rsquo;s
+              relationship with God.&rdquo;
+              <span className="block text-[#8E8077] text-xs font-semibold mt-1.5 not-italic">
+                — Śrīla Prabhupāda
+              </span>
+            </p>
           </div>
         )}
 
         <div className="pt-3 border-t border-[#ECE6DD]">
-          <div
-            className={`flex items-center rounded-md p-1 ${
-              isCollapsed ? "justify-center" : "gap-3"
-            }`}
-          >
-            <Image
-              src="/favicon.ico"
-              alt="Profile picture"
-              width={36}
-              height={36}
-              className="rounded-full object-cover shrink-0"
-            />
-            {!isCollapsed && (
-              <div className="min-w-0">
-                <p className="text-[#4A2316] font-bold text-sm truncate">
-                  John Doe
-                </p>
-                <p className="text-[#8E8077] text-xs font-medium">Level 5</p>
-              </div>
-            )}
-          </div>
+          {authLoading ? (
+            <div
+              className={`flex items-center p-1 ${
+                collapsed ? "justify-center" : "gap-3"
+              }`}
+            >
+              <div className="w-9 h-9 rounded-full bg-[#FCFAF7] border border-[#ECE6DD] animate-pulse shrink-0" />
+              {!collapsed && (
+                <div className="space-y-1.5 flex-1">
+                  <div className="h-3.5 w-24 rounded bg-[#FCFAF7] animate-pulse" />
+                  <div className="h-2.5 w-14 rounded bg-[#FCFAF7] animate-pulse" />
+                </div>
+              )}
+            </div>
+          ) : user ? (
+            <div
+              className={`flex items-center rounded-md p-1 ${
+                collapsed ? "justify-center" : "justify-between gap-2"
+              }`}
+            >
+              <Link
+                href="/wisdom-quiz/my-progress"
+                title={
+                  collapsed ? `${displayName} · Level ${level}` : undefined
+                }
+                className="flex items-center gap-3 min-w-0 group"
+              >
+                {avatarUrl ? (
+                  <Image
+                    src={avatarUrl}
+                    alt={displayName}
+                    width={36}
+                    height={36}
+                    className="w-9 h-9 rounded-full object-cover border border-[#ECE6DD] shrink-0"
+                  />
+                ) : (
+                  <span className="w-9 h-9 rounded-full bg-[#FFF1DD] border border-[#F6B73C]/40 text-[#4A2316] text-xs font-bold flex items-center justify-center uppercase shrink-0">
+                    {displayName.slice(0, 2)}
+                  </span>
+                )}
+
+                {!collapsed && (
+                  <div className="min-w-0">
+                    <p className="text-[#4A2316] font-bold text-sm truncate group-hover:underline">
+                      {displayName}
+                    </p>
+                    <p className="text-[#8E8077] text-xs font-medium">
+                      {level}
+                    </p>
+                  </div>
+                )}
+              </Link>
+
+              {!collapsed && (
+                <button
+                  type="button"
+                  onClick={logout}
+                  title="Logout"
+                  aria-label="Logout"
+                  className="p-2 rounded-lg text-[#8E8077] hover:text-rose-600 hover:bg-rose-50/70 transition-colors cursor-pointer shrink-0"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          ) : collapsed ? (
+            <Link
+              href="/login"
+              title="Sign In"
+              aria-label="Sign In"
+              className="flex items-center justify-center p-2 rounded-lg bg-[#4A2316] hover:bg-[#5D2E1D] text-white transition-colors"
+            >
+              <LogIn className="w-4 h-4" />
+            </Link>
+          ) : (
+            <div className="rounded-xl border border-[#ECE6DD] bg-[#FCFAF7] p-3 space-y-2 whitespace-normal">
+              <p className="text-xs font-semibold text-[#2B211C]">
+                Sign in to sync your wisdom
+              </p>
+              <Link
+                href="/login"
+                className="w-full inline-flex items-center justify-center gap-1.5 bg-[#4A2316] hover:bg-[#5D2E1D] text-white text-xs font-semibold py-2 px-3 rounded-lg transition-colors"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                Sign In / Register
+              </Link>
+            </div>
+          )}
         </div>
       </div>
-    </aside>
+    </>
+  );
+
+  return (
+    <>
+      {/* Mobile (< 768px): Sticky slim rail that expands into an overlay drawer */}
+      <div className="md:hidden sticky top-0 h-dvh shrink-0 z-30">
+        <aside className="flex h-full w-[56px] flex-col justify-between bg-white border-r border-[#ECE6DD] p-2 select-none overflow-y-auto overflow-x-hidden whitespace-nowrap">
+          {renderSidebarContent(true, () => setMobileOpen(true))}
+        </aside>
+
+        {mobileOpen && (
+          <div
+            onClick={() => setMobileOpen(false)}
+            aria-hidden="true"
+            className="fixed inset-0 z-40 bg-[#2B211C]/35 backdrop-blur-[1px]"
+          />
+        )}
+
+        <aside
+          className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-64 flex-col justify-between bg-white border-r border-[#ECE6DD] p-5 shadow-xl select-none overflow-y-auto whitespace-nowrap transition-transform duration-300 ease-out ${
+            mobileOpen
+              ? "translate-x-0"
+              : "-translate-x-full pointer-events-none"
+          }`}
+        >
+          {renderSidebarContent(false, () => setMobileOpen(false))}
+        </aside>
+      </div>
+
+      {/* Desktop (>= 768px): Sticky collapsible sidebar */}
+      <aside
+        className={`hidden md:flex sticky top-0 h-dvh shrink-0 flex-col justify-between bg-white border-r border-[#ECE6DD] select-none overflow-y-auto overflow-x-hidden whitespace-nowrap transition-[width] duration-300 ${
+          isCollapsed ? "w-[72px] p-3" : "w-64 lg:w-72 p-5"
+        }`}
+      >
+        {renderSidebarContent(isCollapsed, () => setIsCollapsed(!isCollapsed))}
+      </aside>
+    </>
   );
 }
 
-// "use client";
-
-// import React, { useState } from "react";
-// import { usePathname } from "next/navigation";
-// import Image from "next/image";
-// import Lotus from "../../../public/lotus.svg";
-// import Link from "next/link";
-// import {
-//   PanelLeftClose,
-//   PanelLeftOpen,
-//   House,
-//   Trophy,
-//   BookOpen,
-//   ListSortDescending,
-//   BookmarkCheck,
-//   Podium,
-// } from "lucide-react";
-
-// export default function SideBar() {
-//   const pathname = usePathname();
-//   const [isCollapsed, setIsCollapsed] = useState(false);
-
-//   const navItems = [
-//     { label: "Home", href: "/wisdom-quiz" , icon: <House /> },
-//     { label: "My Progress", href: "/wisdom-quiz/my-progress" , icon: <Trophy /> },
-//     { label: "All Books", href: "/wisdom-quiz/books" , icon: <BookOpen /> },
-//     { label: "Categories", href: "/wisdom-quiz/categories" , icon: <ListSortDescending /> },
-//     { label: "Bookmarks", href: "/wisdom-quiz/bookmarks" , icon: <BookmarkCheck /> },
-//     { label: "Leaderboard", href: "/wisdom-quiz/leaderboard" , icon: <Podium /> },
-//   ];
-
-//   return (
-//     <aside
-//       className={`h-full bg-white border-r border-[#ECE6DD] flex flex-col justify-between p-5 select-none transition-all duration-300 relative ${
-//         isCollapsed ? "w-20" : "w-64 lg:w-72"
-//       } hidden md:flex`}
-//     >
-//       {/* Top Section: Logo, Collapse Button & Nav */}
-//       <div>
-//         <div className="flex items-center justify-between mb-6">
-//           <Link
-//             href="/wisdom-quiz"
-//             className={`flex items-center gap-2 cursor-pointer focus:outline-none ${isCollapsed ? "hidden" : "flex"}`}
-//           >
-//             <Image
-//               src="/favicon.ico"
-//               alt="Logo"
-//               width={40}
-//               height={40}
-//               className="rounded-full object-cover"
-//             />
-//             <h2 className="text-xl font-bold text-[#2B211C]">Wisdom Quiz</h2>
-//           </Link>
-
-//           {/* Collapse / Expand Toggle Button */}
-//           <button
-//             onClick={() => setIsCollapsed(!isCollapsed)}
-//             className="p-2 rounded-md text-[#55473F] hover:bg-[#F8F4EE] hover:text-[#4A2316] transition-colors cursor-pointer ml-auto"
-//             title={isCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
-//             type="button"
-//           >
-//             {isCollapsed ? (
-//               <PanelLeftOpen className="w-5 h-5" />
-//             ) : (
-//               <PanelLeftClose className="w-5 h-5" />
-//             )}
-//           </button>
-//         </div>
-
-//         {/* Navigation Links */}
-//         <nav>
-//           <ul className="flex flex-col gap-2">
-//             {navItems.map((item) => {
-//               const isActive = pathname === item.href;
-//               return (
-//                 <li key={item.href}>
-//                   <Link
-//                     href={item.href}
-//                     title={item.label}
-//                     className={`flex justify-center items-center gap-3 px-3.5 py-2.5 rounded-md text-sm font-medium transition-colors ${
-//                       isActive
-//                         ? "bg-[#FFF1DD] text-[#4A2316]"
-//                         : "text-[#55473F] hover:bg-[#F8F4EE] hover:text-[#4A2316]"
-//                     }`}
-//                   >
-//                     {/* Optional: You can map icons here if desired, or keep text */}
-//                     <span
-//                       className={`${isCollapsed ? "mx-auto  " : ""}`}
-//                     >
-//                       {isCollapsed ? item.icon : item.label}
-//                     </span>
-//                   </Link>
-//                 </li>
-//               );
-//             })}
-//           </ul>
-//         </nav>
-//       </div>
-
-//       {/* Bottom Section: Quote Card & User Profile Footer */}
-//       <div className="space-y-4 pt-4">
-//         {/* Quote Card (Hidden when collapsed for clean layout) */}
-//         {!isCollapsed && (
-//           <div className="relative overflow-hidden bg-[#FFFBF5] border border-[#EFE8E1] hover:border-[#F6B73C] transition-colors p-4 rounded-xl shadow-xs text-center cursor-pointer">
-//             <p className="text-[#55473F] text-xs lg:text-sm leading-relaxed relative z-10 italic">
-//               &ldquo;The more you know, the more you realise how little you
-//               know.&rdquo;
-//               <span className="block text-[#8E8077] text-xs font-semibold mt-1 not-italic">
-//                 — Socrates
-//               </span>
-//             </p>
-//             <Image
-//               src={Lotus}
-//               alt="Lotus"
-//               width={80}
-//               height={60}
-//               className="w-24 opacity-10 absolute -left-4 -bottom-4 pointer-events-none select-none"
-//             />
-//           </div>
-//         )}
-
-//         {/* User Profile Footer */}
-//         <div className="pt-3 border-t border-[#ECE6DD]">
-//           <div
-//             className={`flex items-center ${isCollapsed ? "justify-center" : "gap-3"} cursor-pointer p-1 rounded-md hover:bg-[#F8F4EE] transition-colors`}
-//           >
-//             <Image
-//               src="/favicon.ico"
-//               alt="Profile Picture"
-//               width={38}
-//               height={38}
-//               className="rounded-full object-cover shrink-0"
-//             />
-//             {!isCollapsed && (
-//               <div>
-//                 <p className="text-[#4A2316] font-bold text-sm">John Doe</p>
-//                 <p className="text-[#8E8077] text-xs font-medium">Level 5</p>
-//               </div>
-//             )}
-//           </div>
-//         </div>
-//       </div>
-//     </aside>
-//   );
-// }
+function FlameMark() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-6" aria-hidden="true">
+      <path
+        d="M12 2.5c1.6 3 4 5 3.6 8.4-.3 2.2-1.7 3.6-3.6 3.6s-3.3-1.4-3.6-3.6C8 7.5 10.4 5.5 12 2.5Z"
+        fill="#F6B73C"
+      />
+      <path
+        d="M4 15.5c2 3.3 4.8 5 8 5s6-1.7 8-5"
+        fill="none"
+        stroke="#F6B73C"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}

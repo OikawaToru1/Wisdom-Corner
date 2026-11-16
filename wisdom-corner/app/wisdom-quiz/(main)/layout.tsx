@@ -8,8 +8,8 @@ export default function WisdomQuizLayout({
 }) {
   return (
     <div className="bg-[#FCFAF7] h-screen w-screen overflow-hidden flex">
-      {/* Sidebar - fixed width, non-shrinking */}
-      <div className="hidden md:block shrink-0 h-full">
+      {/* Sidebar - let SideBar handle mobile rail vs desktop width */}
+      <div className="shrink-0 h-full">
         <SideBar />
       </div>
 

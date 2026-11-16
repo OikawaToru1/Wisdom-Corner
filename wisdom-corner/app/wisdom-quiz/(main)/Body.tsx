@@ -1,5 +1,3 @@
-//sample 2 for body
-
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -7,6 +5,24 @@ import Banner from "./Banner";
 import StreakBox from "./StreakBox";
 import BookCard from "./BookCard";
 import fallbackImage from "../../../public/perfectQuestion.jpg";
+import { useBookmarks } from "@/lib/hooks/useBookmark"; 
+import { useBookProgress } from "@/lib/hooks/useBookProgress";
+
+interface Question {
+  _id: string;
+  text: string;
+  options: string[];
+  correctAnswer: string;
+  explanation?: string;
+}
+
+interface Chapter {
+  _id: string;
+  bookId: string;
+  number: number;
+  title: string;
+  questions: Question[];
+}
 
 interface Book {
   _id: string;
@@ -14,8 +30,15 @@ interface Book {
   author: string;
   description: string;
   image?: string;
-  category?: string;
+  level?: string;
+  chapters?: Chapter[];
+
 }
+
+export const BOOK_LEVELS = ["Beginner", "Intermediate", "Advanced"] as const;
+
+// The four filter buttons, always shown in this order
+const FILTERS = ["All", ...BOOK_LEVELS] as const;
 
 const navButtonClass =
   "px-3 py-1.5 text-sm font-medium border border-[#ECE6DD] bg-white text-[#2B211C] rounded-md hover:bg-[#ECE6DD]/50 transition-colors cursor-pointer";
@@ -24,7 +47,9 @@ export default function Body() {
   const [books, setBooks] = useState<Book[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [selectedLevel, setSelectedLevel] = useState<string>("Advanced");
+  const { ids: bookmarkedIds, toggle: toggleBookmark } = useBookmarks();
+  const { getBookPercentage} = useBookProgress();
 
   const currentBooksRef = useRef<HTMLDivElement>(null);
   const categoryBooksRef = useRef<HTMLDivElement>(null);
@@ -35,12 +60,15 @@ export default function Body() {
 
     async function loadBooks() {
       try {
-        const res = await fetch("/api/books/all", { signal: controller.signal });
+        const res = await fetch("/api/books/all", {
+          signal: controller.signal,
+        });
         if (!res.ok) throw new Error(`Request failed (${res.status})`);
         const json = await res.json();
         setBooks(json.data);
       } catch (err: any) {
-        if (err.name !== "AbortError") setError(err.message ?? "Something went wrong");
+        if (err.name !== "AbortError")
+          setError(err.message ?? "Something went wrong");
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }
@@ -50,22 +78,28 @@ export default function Body() {
     return () => controller.abort();
   }, []);
 
-  // Tabs come from the books themselves: "All" plus every category that exists
-  const categories = useMemo(() => {
-    const unique = new Set<string>();
-    books.forEach((b) => {
-      if (b.category) unique.add(b.category);
+  // How many books each button will show, e.g. { All: 4, Beginner: 2, Intermediate: 1, Advanced: 1 }
+  const levelCounts = useMemo(() => {
+    const counts: Record<string, number> = { All: books.length };
+    BOOK_LEVELS.forEach((level) => {
+      counts[level] = books.filter((b) => b.level === level).length;
     });
-    return ["All", ...Array.from(unique)];
+    return counts;
   }, [books]);
 
-  const categoryBooks = useMemo(
+  // The books shown under the selected button
+  const levelBooks = useMemo(
     () =>
-      selectedCategory === "All"
+      selectedLevel === "All"
         ? books
-        : books.filter((b) => b.category === selectedCategory),
-    [books, selectedCategory],
+        : books.filter((b) => b.level === selectedLevel),
+    [books, selectedLevel],
   );
+
+  // Switching buttons starts the slider from the left again
+  useEffect(() => {
+    categoryBooksRef.current?.scrollTo({ left: 0 });
+  }, [selectedLevel]);
 
   const scrollSlider = (
     ref: React.RefObject<HTMLDivElement | null>,
@@ -84,12 +118,16 @@ export default function Body() {
   const renderSlider = (
     list: Book[],
     ref: React.RefObject<HTMLDivElement | null>,
+    emptyText = "No books found.",
   ) => {
-    if (loading) return <p className="text-sm text-[#B4A89F]">Loading books...</p>;
+    if (loading)
+      return <p className="text-sm text-[#B4A89F]">Loading books...</p>;
     if (error)
-      return <p className="text-sm text-red-600">Could not load books: {error}</p>;
+      return (
+        <p className="text-sm text-red-600">Could not load books: {error}</p>
+      );
     if (list.length === 0)
-      return <p className="text-sm text-[#B4A89F]">No books found.</p>;
+      return <p className="text-sm text-[#B4A89F]">{emptyText}</p>;
 
     return (
       <>
@@ -98,22 +136,31 @@ export default function Body() {
           className="flex gap-4 overflow-x-auto scrollbar-none pb-2 scroll-smooth"
         >
           {list.map((book) => (
-            <div className="shrink-0 w-72 md:w-80 flex" key={book._id}>
+            <div className="flex w-80 shrink-0 sm:w-[26rem]" key={book._id}>
               <BookCard
                 title={book.title}
                 description={book.description}
                 imageUrl={book.image || fallbackImage}
                 href={`/wisdom-quiz/books/${book._id}`}
+                bookmarked={bookmarkedIds.has(book._id)}
+                progress={getBookPercentage(book._id, book.chapters?.length)}
+                onToggleBookmark={() => toggleBookmark(book)}
               />
             </div>
           ))}
         </div>
 
         <div className="flex justify-end gap-2 pt-1">
-          <button onClick={() => scrollSlider(ref, "left")} className={navButtonClass}>
+          <button
+            onClick={() => scrollSlider(ref, "left")}
+            className={navButtonClass}
+          >
             Prev
           </button>
-          <button onClick={() => scrollSlider(ref, "right")} className={navButtonClass}>
+          <button
+            onClick={() => scrollSlider(ref, "right")}
+            className={navButtonClass}
+          >
             Next
           </button>
         </div>
@@ -138,28 +185,46 @@ export default function Body() {
 
         {/* Browse by Category Section */}
         <section className="space-y-4">
-          <h2 className="text-xl font-bold text-[#2B211C]">Browse by Category</h2>
+          <h2 className="text-xl font-bold text-[#2B211C]">
+            Browse by Category
+          </h2>
 
           <div>
             <ul className="flex flex-wrap items-center gap-2">
-              {categories.map((category) => (
-                <li key={category}>
+              {FILTERS.map((level) => (
+                <li key={level}>
                   <button
-                    onClick={() => setSelectedCategory(category)}
+                    type="button"
+                    onClick={() => setSelectedLevel(level)}
+                    aria-pressed={selectedLevel === level}
                     className={`px-4 py-1.5 border rounded-md text-sm font-medium transition-colors cursor-pointer ${
-                      selectedCategory === category
+                      selectedLevel === level
                         ? "bg-[#4A2316] text-white shadow-sm"
                         : "border-[#ECE6DD] bg-white text-[#2B211C] hover:border-[#F6B73C]"
                     }`}
                   >
-                    {category}
+                    {level}
+                    {!loading && (
+                      <>
+                        {" "}
+                        <span className="ml-0.5 text-xs opacity-70">
+                          {levelCounts[level]}
+                        </span>
+                      </>
+                    )}
                   </button>
                 </li>
               ))}
             </ul>
           </div>
 
-          {renderSlider(categoryBooks, categoryBooksRef)}
+          {renderSlider(
+            levelBooks,
+            categoryBooksRef,
+            selectedLevel === "All"
+              ? "No books found."
+              : `No ${selectedLevel} books yet.`,
+          )}
         </section>
       </div>
 
@@ -170,372 +235,3 @@ export default function Body() {
     </div>
   );
 }
- 
-
-
-// sample 1
-
-// "use client";
-
-// import React, { useEffect, useMemo, useRef, useState } from "react";
-// import Link from "next/link";
-// import Banner from "./Banner";
-// import StreakBox from "./StreakBox";
-// import BookCard from "./BookCard";
-// import fallbackImage from "../../../public/perfectQuestion.jpg";
-
-// interface Book {
-//   _id: string;
-//   title: string;
-//   author: string;
-//   description: string;
-//   image?: string;
-//   category?: string;
-// }
-
-// const navButtonClass =
-//   "px-3 py-1.5 text-sm font-medium border border-[#ECE6DD] bg-white text-[#2B211C] rounded-md hover:bg-[#ECE6DD]/50 transition-colors cursor-pointer";
-
-// export default function Body() {
-//   const [books, setBooks] = useState<Book[]>([]);
-//   const [loading, setLoading] = useState(true);
-//   const [error, setError] = useState<string | null>(null);
-//   const [selectedCategory, setSelectedCategory] = useState("All");
-
-//   const currentBooksRef = useRef<HTMLDivElement>(null);
-//   const categoryBooksRef = useRef<HTMLDivElement>(null);
-
-//   // ---- Load books from the same API the Book Library page uses ----
-//   useEffect(() => {
-//     const controller = new AbortController();
-
-//     async function loadBooks() {
-//       try {
-//         const res = await fetch("/api/books/all", {
-//           signal: controller.signal,
-//         });
-//         if (!res.ok) throw new Error(`Request failed (${res.status})`);
-//         const json = await res.json();
-//         setBooks(json.data);
-//       } catch (err: any) {
-//         if (err.name !== "AbortError")
-//           setError(err.message ?? "Something went wrong");
-//       } finally {
-//         if (!controller.signal.aborted) setLoading(false);
-//       }
-//     }
-
-//     loadBooks();
-//     return () => controller.abort();
-//   }, []);
-
-//   // Tabs come from the books themselves: "All" plus every category that exists
-//   const categories = useMemo(() => {
-//     const unique = new Set<string>();
-//     books.forEach((b) => {
-//       if (b.category) unique.add(b.category);
-//     });
-//     return ["All", ...Array.from(unique)];
-//   }, [books]);
-
-//   const categoryBooks = useMemo(
-//     () =>
-//       selectedCategory === "All"
-//         ? books
-//         : books.filter((b) => b.category === selectedCategory),
-//     [books, selectedCategory],
-//   );
-
-//   const scrollSlider = (
-//     ref: React.RefObject<HTMLDivElement | null>,
-//     direction: "left" | "right",
-//   ) => {
-//     if (ref.current) {
-//       const scrollAmount = 320;
-//       ref.current.scrollBy({
-//         left: direction === "left" ? -scrollAmount : scrollAmount,
-//         behavior: "smooth",
-//       });
-//     }
-//   };
-
-//   // One slider used by both sections: handles loading, error and empty states too
-//   const renderSlider = (
-//     list: Book[],
-//     ref: React.RefObject<HTMLDivElement | null>,
-//   ) => {
-//     if (loading)
-//       return <p className="text-sm text-[#B4A89F]">Loading books...</p>;
-//     if (error)
-//       return (
-//         <p className="text-sm text-red-600">Could not load books: {error}</p>
-//       );
-//     if (list.length === 0)
-//       return <p className="text-sm text-[#B4A89F]">No books found.</p>;
-
-//     return (
-//       <>
-//         <div
-//           ref={ref}
-//           className="flex gap-4 overflow-x-auto scrollbar-none pb-2 scroll-smooth"
-//         >
-//           {list.map((book) => (
-//             <div className="shrink-0 w-72 md:w-80" key={book._id}>
-//               <Link href={`/wisdom-quiz/books/${book._id}`} className="block">
-//                 <BookCard
-//                   title={book.title}
-//                   description={book.description}
-//                   imageUrl={book.image || fallbackImage}
-//                 />
-//               </Link>
-//             </div>
-//           ))}
-//         </div>
-
-//         <div className="flex justify-end gap-2 pt-1">
-//           <button
-//             onClick={() => scrollSlider(ref, "left")}
-//             className={navButtonClass}
-//           >
-//             Prev
-//           </button>
-//           <button
-//             onClick={() => scrollSlider(ref, "right")}
-//             className={navButtonClass}
-//           >
-//             Next
-//           </button>
-//         </div>
-//       </>
-//     );
-//   };
-
-//   return (
-//     <div className="w-full bg-[#FCFAF7]/35 min-h-screen flex flex-col justify-between">
-//       <div className="w-full px-4 sm:px-6 lg:px-8 py-6 space-y-8">
-//         {/* Banner & Streak Section */}
-//         <div className="w-full flex flex-col lg:flex-row h-auto lg:h-64 gap-4 items-center justify-between">
-//           <Banner />
-//           <StreakBox />
-//         </div>
-
-//         {/* Current Books Section */}
-//         <section className="space-y-4">
-//           <h2 className="text-xl font-bold text-[#2B211C]">Current Books</h2>
-//           {renderSlider(books, currentBooksRef)}
-//         </section>
-
-//         {/* Browse by Category Section */}
-//         <section className="space-y-4">
-//           <h2 className="text-xl font-bold text-[#2B211C]">
-//             Browse by Category
-//           </h2>
-
-//           <div>
-//             <ul className="flex flex-wrap items-center gap-2">
-//               {categories.map((category) => (
-//                 <li key={category}>
-//                   <button
-//                     onClick={() => setSelectedCategory(category)}
-//                     className={`px-4 py-1.5 border rounded-md text-sm font-medium transition-colors cursor-pointer ${
-//                       selectedCategory === category
-//                         ? "bg-[#4A2316] text-white shadow-sm"
-//                         : "border-[#ECE6DD] bg-white text-[#2B211C] hover:border-[#F6B73C]"
-//                     }`}
-//                   >
-//                     {category}
-//                   </button>
-//                 </li>
-//               ))}
-//             </ul>
-//           </div>
-
-//           {renderSlider(categoryBooks, categoryBooksRef)}
-//         </section>
-//       </div>
-
-//       {/* Footer */}
-//       <footer className="bg-[#FCFAF7] border-t border-[#ECE6DD] text-center text-xs text-[#B4A89F] py-3 mt-8">
-//         &copy; {new Date().getFullYear()} Wisdom Corner. All rights reserved.
-//       </footer>
-//     </div>
-//   );
-// }
-
-
-
-
-// static bookcard component for testing
-// "use client";
-
-// import React, { useRef } from "react";
-// import Banner from "./Banner";
-// import StreakBox from "./StreakBox";
-// import BookCard from "./BookCard";
-// import bookImage from "../../../public/perfectQuestion.jpg";
-
-// export default function Body() {
-//   const books = [
-//     {
-//       title: "Perfect Question Perfect Answer",
-//       description:
-//         "A beginner-friendly book that explains the philosophy of Krishna consciousness in a simple and easy-to-understand manner.",
-//       imageUrl: bookImage,
-//     },
-//     {
-//       title: "Perfect Question Perfect Answer",
-//       description:
-//         "A beginner-friendly book that explains the philosophy of Krishna consciousness in a simple and easy-to-understand manner.",
-//       imageUrl: bookImage,
-//     },
-//     {
-//       title: "Perfect Question Perfect Answer",
-//       description:
-//         "A beginner-friendly book that explains the philosophy of Krishna consciousness in a simple and easy-to-understand manner.",
-//       imageUrl: bookImage,
-//     },
-//     {
-//       title: "Perfect Question Perfect Answer",
-//       description:
-//         "A beginner-friendly book that explains the philosophy of Krishna consciousness in a simple and easy-to-understand manner.",
-//       imageUrl: bookImage,
-//     },
-//     {
-//       title: "Perfect Question Perfect Answer",
-//       description:
-//         "A beginner-friendly book that explains the philosophy of Krishna consciousness in a simple and easy-to-understand manner.",
-//       imageUrl: bookImage,
-//     },
-//   ];
-
-//   const currentBooksRef = useRef<HTMLDivElement>(null);
-//   const categoryBooksRef = useRef<HTMLDivElement>(null);
-
-//   const scrollSlider = (
-//     ref: React.RefObject<HTMLDivElement | null>,
-//     direction: "left" | "right",
-//   ) => {
-//     if (ref.current) {
-//       const scrollAmount = 320;
-//       ref.current.scrollBy({
-//         left: direction === "left" ? -scrollAmount : scrollAmount,
-//         behavior: "smooth",
-//       });
-//     }
-//   };
-
-//   return (
-//     <div className="w-full bg-[#FCFAF7]/35 min-h-screen flex flex-col justify-between">
-//       {/* Expanded container width to utilize screen space */}
-//       <div className="w-full px-4 sm:px-6 lg:px-8 py-6 space-y-8">
-//         {/* Banner & Streak Section - Stretches fluidly across the screen */}
-//         <div className="w-full flex flex-col lg:flex-row h-auto lg:h-64 gap-4 items-center justify-between">
-//           <Banner />
-//           <StreakBox />
-//         </div>
-
-//         {/* Current Books Section */}
-//         <section className="space-y-4">
-//           <h2 className="text-xl font-bold text-[#2B211C]">Current Books</h2>
-
-//           <div
-//             ref={currentBooksRef}
-//             className="flex gap-4 overflow-x-auto scrollbar-none pb-2 scroll-smooth"
-//           >
-//             {books.map((book, index) => (
-//               <div className="shrink-0 w-72 md:w-80" key={index}>
-//                 <BookCard
-//                   title={book.title}
-//                   description={book.description}
-//                   imageUrl={book.imageUrl}
-//                 />
-//               </div>
-//             ))}
-//           </div>
-
-//           <div className="flex justify-end gap-2 pt-1">
-//             <button
-//               onClick={() => scrollSlider(currentBooksRef, "left")}
-//               className="px-3 py-1.5 text-sm font-medium border border-[#ECE6DD] bg-white text-[#2B211C] rounded-md hover:bg-[#ECE6DD]/50 transition-colors cursor-pointer"
-//             >
-//               Prev
-//             </button>
-//             <button
-//               onClick={() => scrollSlider(currentBooksRef, "right")}
-//               className="px-3 py-1.5 text-sm font-medium border border-[#ECE6DD] bg-white text-[#2B211C] rounded-md hover:bg-[#ECE6DD]/50 transition-colors cursor-pointer"
-//             >
-//               Next
-//             </button>
-//           </div>
-//         </section>
-
-//         {/* Browse by Category Section */}
-//         <section className="space-y-4">
-//           <h2 className="text-xl font-bold text-[#2B211C]">
-//             Browse by Category
-//           </h2>
-
-//           <div>
-//             <ul className="flex flex-wrap items-center gap-2">
-//               <li>
-//                 <button className="px-4 py-1.5 border rounded-md bg-[#4A2316] text-white text-sm font-medium shadow-sm cursor-pointer">
-//                   All
-//                 </button>
-//               </li>
-//               <li>
-//                 <button className="px-4 py-1.5 border border-[#ECE6DD] bg-white text-[#2B211C] text-sm font-medium rounded-md hover:border-[#F6B73C] transition-colors cursor-pointer">
-//                   Beginner
-//                 </button>
-//               </li>
-//               <li>
-//                 <button className="px-4 py-1.5 border border-[#ECE6DD] bg-white text-[#2B211C] text-sm font-medium rounded-md hover:border-[#F6B73C] transition-colors cursor-pointer">
-//                   Intermediate
-//                 </button>
-//               </li>
-//               <li>
-//                 <button className="px-4 py-1.5 border border-[#ECE6DD] bg-white text-[#2B211C] text-sm font-medium rounded-md hover:border-[#F6B73C] transition-colors cursor-pointer">
-//                   Advanced
-//                 </button>
-//               </li>
-//             </ul>
-//           </div>
-
-//           <div
-//             ref={categoryBooksRef}
-//             className="flex gap-4 overflow-x-auto scrollbar-none pb-2 scroll-smooth"
-//           >
-//             {books.map((book, index) => (
-//               <div className="shrink-0 w-72 md:w-80" key={index}>
-//                 <BookCard
-//                   title={book.title}
-//                   description={book.description}
-//                   imageUrl={book.imageUrl}
-//                 />
-//               </div>
-//             ))}
-//           </div>
-
-//           <div className="flex justify-end gap-2 pt-1">
-//             <button
-//               onClick={() => scrollSlider(categoryBooksRef, "left")}
-//               className="px-3 py-1.5 text-sm font-medium border border-[#ECE6DD] bg-white text-[#2B211C] rounded-md hover:bg-[#ECE6DD]/50 transition-colors cursor-pointer"
-//             >
-//               Prev
-//             </button>
-//             <button
-//               onClick={() => scrollSlider(categoryBooksRef, "right")}
-//               className="px-3 py-1.5 text-sm font-medium border border-[#ECE6DD] bg-white text-[#2B211C] rounded-md hover:bg-[#ECE6DD]/50 transition-colors cursor-pointer"
-//             >
-//               Next
-//             </button>
-//           </div>
-//         </section>
-//       </div>
-
-//       {/* Footer */}
-//       <footer className="bg-[#FCFAF7] border-t border-[#ECE6DD] text-center text-xs text-[#B4A89F] py-3 mt-8">
-//         &copy; {new Date().getFullYear()} Wisdom Corner. All rights reserved.
-//       </footer>
-//     </div>
-//   );
-// }
