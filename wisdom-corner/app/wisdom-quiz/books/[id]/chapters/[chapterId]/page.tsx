@@ -1,38 +1,10 @@
-// "use client";
-
-// import { useState, useEffect } from "react";
-// import { useParams } from "next/navigation";
-
-// export default function QuizPage() {
-//     const {id , chapterId} = useParams<{id: string, chapterId: string}>();
-//     useEffect(() => {
-//         console.log("Book ID:", id);
-//         console.log("Chapter ID:", chapterId);
-
-//         fetch(`/api/books/${id}/chapters/${chapterId}`)
-//             .then((res) => res.json())
-//             .then((data) => {
-//                 console.log("Chapter data:", data);
-//             })
-//             .catch((error) => {
-//                 console.error("Error fetching chapter data:", error);
-//             });
-//     }, [id, chapterId]);
-//     return(
-//         <div className="mx-auto max-w-4xl p-6">
-//             <h1 className="text-2xl font-bold mb-4">Quiz for Chapter {chapterId} of Book {id}</h1>
-//             <p>This is where the quiz content will go.</p>
-//             <p>Chapter ID: {chapterId}</p>
-//             <p>Book ID: {id}</p>
-//         </div>
-//     );
-// }
-
 "use client";
 
 import React, { useMemo, useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
+import {useStreak} from '@/lib/hooks/useStreaks';
+import {useBookProgress} from "@/lib/hooks/useBookProgress";
 import {
   Check,
   X,
@@ -81,6 +53,9 @@ export default function QuizPage() {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<(number | null)[]>([]);
   const [showSummary, setShowSummary] = useState(false);
+
+  const {recordActivity} = useStreak();
+  const {recordChapterCompletion} = useBookProgress();
 
   // ---- Fetch chapter ----
   useEffect(() => {
@@ -192,6 +167,14 @@ export default function QuizPage() {
       setCurrentQuestionIndex((previous) => previous + 1);
       return;
     }
+    recordActivity(); 
+    recordChapterCompletion({
+      bookId,
+      chapterId,
+      score,
+      totalQuestions
+    });
+
     setShowSummary(true);
   }, [isAnswered, showSummary, currentQuestionIndex, totalQuestions]);
 
